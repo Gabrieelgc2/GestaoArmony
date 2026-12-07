@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
-import {
-  cancelVisit,
-  dismissInstruction,
-  fetchScheduleConflicts,
-  fetchVisitUsers,
-  recordVisitExecution,
-  reopenInstruction,
-  rescheduleVisit,
-  scheduleVisit,
-  setVisitParticipants,
-} from "@/utils/obra/obraRpc";
+import { fetchVisitUsers } from "@/utils/obra/obraRpc";
 import type { InstructionDetail, VisitUser } from "@/types/obra";
 import { getErrorMessage, instrucaoStyles } from "@/utils/obra/obra";
 import { toDateTimeInput, toRecifeIso } from "@/utils/DataConfig";
 import { formatWorkDate } from "../../../../../utils/formatWorkDate";
+import { PessoaTag } from "@/components/PessoaTag";
+import {
+  cancelScheduledVisit,
+  dismissWorkInstruction,
+  recordScheduledVisitExecution,
+  reopenWorkInstruction,
+  scheduleOrRescheduleInstruction,
+  updateInstructionParticipants,
+} from "@/utils/obra/instructionsStage";
 
 type Props = {
   workId: number;
@@ -38,6 +37,11 @@ export function InstructionStage({
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [reason, setReason] = useState("");
   const [checkingConflicts, setCheckingConflicts] = useState(false);
+  const [error, setError] = useState("");
+
+  const showError = (message: string) => {
+    setError(message);
+  };
 
   useEffect(() => {
     let active = true;
@@ -53,32 +57,13 @@ export function InstructionStage({
     };
   }, [onError, search]);
 
-  async function scheduleOrReschedule() {
-    if (!start || !selectedUsers.length) {
-      onError("Informe data, horário e ao menos um participante.");
-      return;
-    }
-    const isoStart = toRecifeIso(start);
-    if (detail.instrucao_visita_id) {
-      if (!reason.trim()) {
-        onError("Informe o motivo da remarcação.");
-        return;
-      }
-      await perform(() => rescheduleVisit(detail.instrucao_visita_id!, isoStart, reason.trim()));
-      return;
-    }
-    setCheckingConflicts(true);
-    let conflicts: Record<string, unknown>[];
+  async function runAction(action: () => Promise<unknown>) {
+    setError("");
     try {
-      conflicts = await fetchScheduleConflicts(selectedUsers, isoStart);
+      await action();
     } catch (error) {
-      onError(getErrorMessage(error));
-      return;
-    } finally {
-      setCheckingConflicts(false);
+      showError(getErrorMessage(error));
     }
-    if (conflicts.length && !window.confirm("Há conflito de horário para um ou mais participantes. Deseja agendar mesmo assim?")) return;
-    await perform(() => scheduleVisit(workId, isoStart, selectedUsers, reason.trim() || null));
   }
 
   return (
@@ -94,9 +79,12 @@ export function InstructionStage({
         <p className="mt-1 text-sm text-slate-600">Dispensada: {detail.instrucao_dispensa_justificativa}</p>
       )}
       {detail.instrucao_inicio && (
+        <div className="flex flex-col flex-wrap gap-3">
         <p className="mt-1 text-sm text-slate-600">
-          Visita: {formatWorkDate(detail.instrucao_inicio)} · {detail.instrucao_participantes?.length ? detail.instrucao_participantes : "participantes não informados"}
+          Visita: {formatWorkDate(detail.instrucao_inicio)}
         </p>
+        <PessoaTag name={detail.instrucao_participantes} />
+        </div>
       )}
 
       {canAct && (
@@ -146,35 +134,64 @@ export function InstructionStage({
                   className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
                 />
               </label>
+              {error && <p className="text-xs text-rose-600">{error}</p>}
               <div className="flex flex-wrap gap-2">
                 <button
                   disabled={busy || checkingConflicts}
-                  className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
-                  onClick={() => void scheduleOrReschedule()}
+                  className="bg-blue-500 hover:bg-blue-700
+         text-white font-bold py-0.5 px-2 border border-blue-700
+         text-sm rounded"
+                  onClick={() => void runAction(() => scheduleOrRescheduleInstruction({
+                    workId,
+                    visitId: detail.instrucao_visita_id,
+                    start: toRecifeIso(start),
+                    participants: selectedUsers,
+                    reason,
+                  }, {
+                    perform,
+                    setCheckingConflicts,
+                    confirmConflict: (message) => window.confirm(message),
+                  }))}
                 >
                   {detail.instrucao_visita_id ? "Remarcar visita" : "Agendar visita"}
                 </button>
                 {detail.instrucao_visita_id && (
                   <>
                     <button
-                      disabled={busy || checkingConflicts || !selectedUsers.length}
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50"
-                      onClick={() => void perform(() => setVisitParticipants(detail.instrucao_visita_id!, selectedUsers))}
+                      disabled={busy || checkingConflicts}
+                      className="bg-slate-500 hover:bg-slate-700
+                    text-white font-bold py-0.5 px-2 border border-slate-700
+                      text-sm rounded"
+                      onClick={() => void runAction(() => updateInstructionParticipants({
+                        visitId: detail.instrucao_visita_id,
+                        participants: selectedUsers,
+                      }, perform))}
                     >
                       Atualizar participantes
                     </button>
                     <button
-                      disabled={busy || checkingConflicts || !reason.trim()}
-                      className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50"
-                      onClick={() => void perform(() => cancelVisit(detail.instrucao_visita_id!, reason.trim()))}
+                      disabled={busy || checkingConflicts}
+                      className="bg-rose-500 hover:bg-rose-700
+         text-white font-bold py-0.5 px-2 border border-rose-700
+         text-sm rounded"
+                      onClick={() => void runAction(() => cancelScheduledVisit({
+                        visitId: detail.instrucao_visita_id,
+                        reason,
+                      }, perform))}
                     >
                       Cancelar visita
                     </button>
                     {detail.instrucao_status !== "EXECUTADA" && (
                       <button
                         disabled={busy || checkingConflicts}
-                        className="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700 disabled:opacity-50"
-                        onClick={() => void perform(() => recordVisitExecution(detail.instrucao_visita_id!, new Date().toISOString(), null))}
+                        className="bg-emerald-500 hover:bg-emerald-700
+         text-white font-bold py-0.5 px-2 border border-emerald-700
+         text-sm rounded"
+                        onClick={() => void runAction(() => recordScheduledVisitExecution(
+                          detail.instrucao_visita_id,
+                          toRecifeIso(start),
+                          perform,
+                        ))}
                       >
                         Registrar execução
                       </button>
@@ -182,9 +199,14 @@ export function InstructionStage({
                   </>
                 )}
                 <button
-                  disabled={busy || checkingConflicts || !reason.trim()}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50"
-                  onClick={() => void perform(() => dismissInstruction(workId, reason.trim()))}
+                  disabled={busy || checkingConflicts}
+                  className="bg-slate-500 hover:bg-slate-700
+         text-white font-bold py-0.5 px-2 border border-slate-700
+           text-sm rounded"
+                  onClick={() => void runAction(() => dismissWorkInstruction({
+                    workId,
+                    justification: reason,
+                  }, perform))}
                 >
                   Não se aplica
                 </button>
@@ -194,7 +216,7 @@ export function InstructionStage({
             <button
               disabled={busy || checkingConflicts}
               className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-50"
-              onClick={() => void perform(() => reopenInstruction(workId))}
+              onClick={() => void runAction(() => reopenWorkInstruction(workId, perform))}
             >
               Reabrir instrução
             </button>

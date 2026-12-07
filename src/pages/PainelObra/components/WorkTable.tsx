@@ -15,7 +15,7 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Não foi possível carregar as obras.";
 }
 
-export default function WorksList({ stages, onOpenWork }: Props) {
+export default function WorkTable({ stages, onOpenWork }: Props) {
   const [companies, setCompanies] = useState<CompanyOption[]>([]);
   const [works, setWorks] = useState<WorkRow[]>([]);
   const [selectedStages, setSelectedStages] = useState<string[]>([]);

@@ -41,7 +41,9 @@ export function AddressSection({
         </div>
       )}
       {canAct && hasConfirmedAddress && !editing && (
-        <button className="mt-2" onClick={() => setEditing(true)}>
+        <button className="bg-blue-500 hover:bg-blue-700
+         text-white font-bold py-0.5 px-2 border border-blue-700 
+         text-sm rounded mt-2" onClick={() => setEditing(true)}>
           Alterar endereço
         </button>
       )}
@@ -54,7 +56,9 @@ export function AddressSection({
             onNoteChange={setNote}
           />
           <button
-            className="w-fit rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+            className="w-fit bg-blue-500 hover:bg-blue-700
+         text-white font-bold py-0.5 px-2 border border-blue-700 
+         text-sm rounded mt-2"
             disabled={busy || !address.trim()}
             onClick={() => void confirmAddress()}
           >

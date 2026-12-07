@@ -11,7 +11,10 @@ async function rpcRows<T>(name: string, args?: Record<string, unknown>): Promise
 
 async function rpcValue<T>(name: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(name, args);
-  if (error) throw error;
+  if (error) {
+        console.error("Erro na RPC:", name, error);
+    throw error;
+  }
   return data as T;
 }
 

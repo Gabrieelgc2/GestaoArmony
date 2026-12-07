@@ -39,7 +39,10 @@ export function DeadlineSection({
         {detail.prazo_dias ? ` · ${detail.prazo_dias} dias após a medição` : ""}
       </p>
       {canAct && hasDeadline && !editing && (
-        <button className="mt-2" onClick={() => setEditing(true)}>
+        <button className="bg-blue-500 hover:bg-blue-700
+         text-white font-bold py-0.5 px-2 border border-blue-700 
+         text-sm rounded mt-2" 
+         onClick={() => setEditing(true)}>
           Alterar prazo
         </button>
       )}
@@ -47,7 +50,9 @@ export function DeadlineSection({
         <div className="mt-2 flex flex-col gap-2">
           <DeadlineInput value={days} onChange={setDays} />
           <button
-            className="w-fit rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+            className="w-fit rounded bg-blue-500 hover:bg-blue-700
+         text-white font-bold py-0.5 px-2 border border-blue-700 
+         text-sm mt-2"
             disabled={busy || !validDays}
             onClick={() => void confirmDeadline()}
           >

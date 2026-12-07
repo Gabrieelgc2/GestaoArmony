@@ -8,11 +8,11 @@ import {
 } from "../../utils/obra/obraRpc";
 import AgendaView from "./components/Agenda/AgendaView";
 import ChangeRequests from "./components/ChangeRequests";
-import WorkPage from "./components/WorkDetail/WorkMain";
-import WorksList from "./components/WorksList";
+import WorkMain from "./components/WorkDetail/WorkMain";
 import { LogOut } from "lucide-react";
 
 import type { MyAccess, AgendaSummary } from "../../types/obra";
+import WorkTable from "./components/WorkTable";
 
 type PortalPage = "obras" | "agenda" | "solicitacoes";
 
@@ -135,6 +135,7 @@ export default function PainelObra() {
         </header>
 
         {error && (
+          console.log(error),
           <div role="alert" className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             <span>{error}</span>
             <button aria-label="Fechar mensagem" onClick={() => setError("")} className="font-bold">×</button>
@@ -172,7 +173,7 @@ export default function PainelObra() {
         )}
 
         {workId !== null ? (
-          <WorkPage
+          <WorkMain
             workId={workId}
             accessStages={access.etapas}
             onBack={() => setWorkId(null)}
@@ -180,7 +181,7 @@ export default function PainelObra() {
             onChanged={refreshBadges}
           />
         ) : page === "obras" ? (
-          <WorksList stages={access.etapas} onOpenWork={openWork} />
+          <WorkTable stages={access.etapas} onOpenWork={openWork} />
         ) : page === "agenda" ? (
           <AgendaView onChanged={refreshBadges} />
         ) : (
