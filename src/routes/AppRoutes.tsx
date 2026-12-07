@@ -18,18 +18,6 @@ export function AppRoutes() {
           <Route path="/" element={<Login />} />
 
           <Route path="/esquecer" element={<EsquecerSenha />} />
-          {/* <Route element={<PrivateRoute allowedRoles={["planejador"]} />}>
-            <Route path="/planejador" element={<PainelPlanejador />} />
-          </Route>
-
-          <Route element={<PrivateRoute allowedRoles={["engenheiro"]} />}>
-            <Route path="/inspetor" element={<PainelInspetor />} />
-          </Route>
-
-          <Route element={<PrivateRoute allowedRoles={["planejador"]} />}>
-            <Route path="/planejador/agenda" element={<AgendaPlanejadorPage />} />
-          </Route> */}
-
           <Route element={<PrivateRoute />}>
             <Route element={<AdminAccessRoute />}>
               <Route path="/administrador" element={<AdministracaoPage />} />

@@ -78,7 +78,7 @@ export interface InstructionDetail {
   instrucao_status: "PENDENTE" | "DISPENSADA" | "AGENDADA" | "EXECUTADA" | "ATRASADA";
   instrucao_visita_id: string | null;
   instrucao_inicio: string | null;
-  instrucao_participantes: { usuario_id: string; nome: string }[] | null;
+  instrucao_participantes: string[] | null;
   instrucao_pedido_id: string | null;
   instrucao_dispensa_justificativa: string | null;
   pode_agir: boolean;

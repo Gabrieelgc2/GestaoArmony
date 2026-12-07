@@ -1,15 +1,5 @@
-import type { InstructionDetail } from "@/types/obra";
-
 export function getErrorMessage(error: unknown) {
     return error instanceof Error ? error.message : "Não foi possível concluir a operação.";
-}
-
-export function normalizeParticipants(value: InstructionDetail["instrucao_participantes"]) {
-    return (value ?? []).map((participant: any) =>
-        typeof participant === "string"
-            ? { usuario_id: participant, nome: participant }
-            : participant,
-    );
 }
 
 export const labels = {
@@ -26,4 +16,17 @@ export const styles = {
 export const prazoStyles = {
     PENDENTE: 'bg-slate-100 text-slate-600',
     OK: 'bg-emerald-100 text-emerald-800',
+}
+
+export const enderecoStyles = {
+    PENDENTE: 'bg-slate-100 text-slate-600',
+    OK: 'bg-emerald-100 text-emerald-800',
+}
+
+export const instrucaoStyles = {
+    PENDENTE: 'bg-slate-100 text-slate-600',
+    AGENDADA: 'bg-blue-100 text-blue-800',
+    EXECUTADA: 'bg-emerald-100 text-emerald-800',
+    ATRASADA: 'bg-rose-100 text-rose-800',
+    DISPENSADA: 'bg-slate-100 text-slate-600',
 }

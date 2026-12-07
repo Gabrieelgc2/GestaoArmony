@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { InstructionDetail } from "@/types/obra";
 import { AddressInputs } from "./AddressInput";
+import { enderecoStyles } from "@/utils/obra/obra";
 
 export function AddressSection({
   detail,
@@ -27,8 +28,10 @@ export function AddressSection({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Endereço de instalação</h3>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">
-          {detail.endereco_status || "PENDENTE"}
+        <span className={`rounded-full px-3 py-1 text-xs font-bold 
+          ${enderecoStyles[detail.endereco_status || "PENDENTE"]}`}
+          >
+          {detail.endereco_status || "SEM ENDEREÇO"}
         </span>
       </div>
       {hasConfirmedAddress && (
