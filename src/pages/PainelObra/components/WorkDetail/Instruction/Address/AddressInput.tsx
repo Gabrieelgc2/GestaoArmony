@@ -25,13 +25,13 @@ export function AddressInputs({
         aria-label="Endereço de instalação"
         value={address}
         onChange={handleAddressChange}
-        className="h-9 w-fit rounded-lg border border-slate-200 px-3"
+        className="h-9 w-full rounded-lg border border-slate-200 px-3"
       />
       <input
         aria-label="Observação do endereço"
         value={note}
         onChange={handleNoteChange}
-        className="h-9 w-fit rounded-lg border border-slate-200 px-3"
+        className="h-9 w-full rounded-lg border border-slate-200 px-3"
         placeholder="Observação (opcional)"
       />
     </>
