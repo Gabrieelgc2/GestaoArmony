@@ -6,12 +6,6 @@ import {
 } from "@/contexts/AuthContext";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import ButtonConfirm from "../ui/Button/ButtonConfirm";
-import Select from "../ui/SelectInput";
-import {
-  isUserRole,
-  roleHomeRoutes,
-  roleLabels,
-} from "@/utils/userRoles";
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -23,11 +17,7 @@ export default function LoginForm() {
   const {
     signInUser,
     session,
-    profile,
-    activeRole,
-    setActiveRole,
     loading,
-    signOut,
   } = UserAuth();
 
   if (loading) {
@@ -38,8 +28,8 @@ export default function LoginForm() {
     );
   }
 
-  if (session && profile?.length === 1 && activeRole) {
-    return <Navigate to={roleHomeRoutes[activeRole]} replace />;
+  if (session) {
+    return <Navigate to="/painel-obra" replace />;
   }
 
   const handleSignIn = async (e: FormEvent<HTMLFormElement>) => {
@@ -51,59 +41,11 @@ export default function LoginForm() {
     if (!result.success) {
       setErrorMessage("Erro ao realizar login.");
       setTimeout(() => setErrorMessage(null), 3000);
+    } else {
+      navigate("/painel-obra", { replace: true });
     }
     setCarregando(false);
   };
-
-  const handleSelectRole = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!activeRole || !profile?.some((item) => item.perfil_codigo === activeRole)) {
-      setErrorMessage("Selecione um perfil associado à sua conta.");
-      return;
-    }
-    navigate(roleHomeRoutes[activeRole], { replace: true });
-  };
-
-  if (session && profile && profile.length > 1) {
-    const availableRoles = profile.map((item) => item.perfil_codigo);
-    return (
-      <form onSubmit={handleSelectRole} className="space-y-6">
-        <label htmlFor="login-role" className="block text-sm font-medium text-slate-700">
-          Entrar como
-        </label>
-        <Select
-          id="login-role"
-          placeholder="Selecione um perfil"
-          options={availableRoles.map((role) => ({
-            value: role,
-            label: roleLabels[role],
-          }))}
-          value={activeRole ?? ""}
-          onChange={(value) => {
-            if (isUserRole(value) && availableRoles.includes(value)) {
-              setActiveRole(value);
-            }
-            setErrorMessage(null);
-          }}
-        />
-        {errorMessage && (
-          <div className="p-3 text-sm text-red-700 bg-red-100 rounded-lg border border-red-200">
-            {errorMessage}
-          </div>
-        )}
-        <ButtonConfirm type="submit" disabled={!activeRole}>
-          Continuar →
-        </ButtonConfirm>
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="w-full text-sm text-blue-800 hover:underline"
-        >
-          Sair
-        </button>
-      </form>
-    );
-  }
 
   return (
     <form onSubmit={handleSignIn} className="space-y-6">

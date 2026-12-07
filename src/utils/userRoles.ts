@@ -1,9 +1,9 @@
 export type UserRole = "engenheiro" | "master" | "planejador";
 
 export const roleHomeRoutes: Record<UserRole, string> = {
-  planejador: "/planejador",
-  engenheiro: "/inspetor",
-  master: "/administrador",
+  planejador: "/painel-obra",
+  engenheiro: "/painel-obra",
+  master: "/painel-obra",
 };
 
 export const roleLabels: Record<UserRole, string> = {

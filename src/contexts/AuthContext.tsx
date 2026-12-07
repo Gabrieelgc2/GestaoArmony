@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useState,
@@ -8,21 +7,10 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../supabaseClient";
-import type { UserRole } from "@/utils/userRoles";
-export type { UserRole } from "@/utils/userRoles";
-
-export interface UserProfile {
-  usuario_id: string;
-  perfil_codigo: UserRole;
-}
 
 interface AuthContextType {
   session: Session | null;
-  profile: UserProfile[] | null;
-  activeRole: UserRole | null;
-  setActiveRole: (role: UserRole | null) => void;
   loading: boolean;
-  LoadRole: (userId: string) => Promise<void>;
   signInUser: (
     email: string,
     password: string
@@ -38,49 +26,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<UserProfile[] | null>(null);
-  const [activeRole, setActiveRoleState] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const setActiveRole = useCallback((role: UserRole | null) => {
-    setActiveRoleState(role);
-  }, []);
-
-  const LoadRole = useCallback(async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from("usuario_perfil")
-        .select("usuario_id, perfil_codigo")
-        .eq("usuario_id", userId);
-      if (error) {
-        throw error;
-      }
-
-      const roles = (data || []).filter(
-        (item): item is UserProfile =>
-          item.perfil_codigo === "planejador" ||
-          item.perfil_codigo === "engenheiro" ||
-          item.perfil_codigo === "master"
-      );
-      setProfile(roles);
-
-      setActiveRoleState((currentRole) => {
-        if (roles.some((item) => item.perfil_codigo === currentRole)) {
-          return currentRole;
-        }
-        return roles.length === 1 ? roles[0].perfil_codigo : null;
-      });
-    } catch (error) {
-      console.error("Erro ao carregar perfis do usuário:", error);
-      setProfile(null);
-      setActiveRole(null);
-    }
-  }, [setActiveRole]);
 
   // Sign in
   const signInUser = async (email: string, password: string) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email: email.toLowerCase().trim(),
         password: password,
       });
@@ -88,10 +39,6 @@ export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
       if (error) {
         console.log("Sign-in error: ", error.message);
         return { success: false, error: error.message };
-      }
-
-      if (data.user) {
-        await LoadRole(data.user.id);
       }
       return { success: true };
     } catch (error: unknown) {
@@ -112,13 +59,6 @@ export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         setSession(session);
-
-        if (session?.user) {
-          await LoadRole(session.user.id);
-        } else {
-          setProfile(null);
-          setActiveRole(null);
-        }
       } catch (err) {
         console.error("Erro na checagem inicial:", err);
       } finally {
@@ -132,12 +72,6 @@ export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
     const { data: authListener } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         setSession(session);
-        if (session?.user) {
-          await LoadRole(session.user.id);
-        } else {
-          setProfile(null);
-          setActiveRole(null);
-        }
       }
     );
 
@@ -145,7 +79,7 @@ export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, [LoadRole, setActiveRole]);
+  }, []);
 
   // Sign out
   async function signOut() {
@@ -154,8 +88,6 @@ export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
       console.log("Error signing out:", error);
     }
     setSession(null);
-    setProfile(null);
-    setActiveRole(null);
   }
 
   return (
@@ -164,11 +96,7 @@ export const AuthContextProvider = ({ children }: AuthContextProviderProps) => {
         signInUser,
         session,
         signOut,
-        profile,
-        activeRole,
-        setActiveRole,
         loading,
-        LoadRole,
       }}
     >
       {children}

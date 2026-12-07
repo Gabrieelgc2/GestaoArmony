@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import {
   UserAuth,
 } from "@/contexts/AuthContext";
-import { roleHomeRoutes, type UserRole } from "@/utils/userRoles";
+import type { UserRole } from "@/utils/userRoles";
 
 interface PrivateRouteProps {
   allowedRoles?: UserRole[];
@@ -26,14 +26,14 @@ export default function PrivateRoute({ allowedRoles }: PrivateRouteProps) {
   }
 
   // 3. Checagem de Cargo: se a rota exige cargos específicos e o usuário não tem o cargo certo
-  if (!profile?.length || !activeRole || !profile.some(
+  if (allowedRoles && (!profile?.length || !activeRole || !profile.some(
     (item) => item.perfil_codigo === activeRole
-  )) {
+  ))) {
     return <Navigate to="/" replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(activeRole)) {
-    return <Navigate to={roleHomeRoutes[activeRole]} replace />;
+  if (allowedRoles && activeRole && !allowedRoles.includes(activeRole)) {
+    return <Navigate to="/painel-obra" replace />;
   }
 
   // 4. Liberado: renderiza o painel filho
