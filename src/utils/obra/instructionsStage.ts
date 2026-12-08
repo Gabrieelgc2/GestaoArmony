@@ -1,4 +1,3 @@
-import { z } from "zod";
 import {
   cancelVisit,
   dismissInstruction,
@@ -10,59 +9,16 @@ import {
   setVisitParticipants,
 } from "./obraRpc";
 
-const requiredText = (message: string) => z.string().trim().min(1, message);
-
-export const scheduleVisitSchema = z.object({
-  start: requiredText("Informe data e horário da visita."),
-  participants: z.array(requiredText("Participante inválido.")).min(1, "Selecione ao menos um participante."),
-  observation: z.string().trim().transform((value) => value || null),
-});
-
-export const rescheduleVisitSchema = z.object({
-  visitId: requiredText("Visita não encontrada."),
-  start: requiredText("Informe data e horário da visita."),
-  reason: requiredText("Informe o motivo da remarcação."),
-});
-
-export const updateVisitParticipantsSchema = z.object({
-  visitId: requiredText("Visita não encontrada."),
-  participants: z.array(requiredText("Participante inválido.")).min(1, "Selecione ao menos um participante."),
-});
-
-export const cancelVisitSchema = z.object({
-  visitId: requiredText("Visita não encontrada."),
-  reason: requiredText("Informe o motivo do cancelamento."),
-});
-
-export const dismissInstructionSchema = z.object({
-  workId: z.number().int().positive("Obra inválida."),
-  justification: requiredText("Informe o motivo da dispensa."),
-});
-
-export const recordVisitExecutionSchema = z.object({
-  visitId: requiredText("Visita não encontrada."),
-  start: requiredText("Informe data e horário da visita."),
-});
-
-export const reopenInstructionSchema = z.object({
-  workId: z.number().int().positive("Obra inválida."),
-});
-
-type Perform = (action: () => Promise<unknown>) => Promise<boolean>;
+type Perform = (
+  action: () => Promise<unknown>,
+  reportError?: boolean,
+) => Promise<boolean>;
 
 type VisitScheduleContext = {
   perform: Perform;
   setCheckingConflicts: (checking: boolean) => void;
   confirmConflict: (message: string) => boolean;
 };
-
-function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
-  const result = schema.safeParse(input);
-  if (!result.success) {
-    throw new Error(result.error.issues[0]?.message ?? "Dados inválidos.");
-  }
-  return result.data;
-}
 
 export async function scheduleOrRescheduleInstruction(
   input: {
@@ -75,20 +31,23 @@ export async function scheduleOrRescheduleInstruction(
   context: VisitScheduleContext,
 ) {
   if (input.visitId) {
-    const valid = parse(rescheduleVisitSchema, {
+    const valid = {
       visitId: input.visitId,
       start: input.start,
       reason: input.reason,
-    });
-    await context.perform(() => rescheduleVisit(valid.visitId, valid.start, valid.reason));
+    };
+    await context.perform(
+      () => rescheduleVisit(valid.visitId, valid.start, valid.reason),
+      false,
+    );
     return;
   }
 
-  const valid = parse(scheduleVisitSchema, {
+  const valid = {
     start: input.start,
     participants: input.participants,
     observation: input.reason,
-  });
+  };
 
   context.setCheckingConflicts(true);
   let conflicts: Record<string, unknown>[];
@@ -105,8 +64,10 @@ export async function scheduleOrRescheduleInstruction(
     return;
   }
 
-  await context.perform(() =>
-    scheduleVisit(input.workId, valid.start, valid.participants, valid.observation),
+  await context.perform(
+    () =>
+      scheduleVisit(input.workId, valid.start, valid.participants, valid.observation),
+    false,
   );
 }
 
@@ -114,24 +75,43 @@ export async function updateInstructionParticipants(
   input: { visitId: string | null; participants: string[] },
   perform: Perform,
 ) {
-  const valid = parse(updateVisitParticipantsSchema, input);
-  await perform(() => setVisitParticipants(valid.visitId, valid.participants));
+  if (input.visitId === null) return;
+
+  const valid = {
+    visitId: input.visitId,
+    participants: input.participants,
+  };
+  await perform(
+    () => setVisitParticipants(valid.visitId, valid.participants),
+    false,
+  );
 }
 
 export async function cancelScheduledVisit(
   input: { visitId: string | null; reason: string },
   perform: Perform,
 ) {
-  const valid = parse(cancelVisitSchema, input);
-  await perform(() => cancelVisit(valid.visitId, valid.reason));
+  if (input.visitId === null) return;
+
+  const valid = {
+    visitId: input.visitId,
+    reason: input.reason,
+  };
+  await perform(() => cancelVisit(valid.visitId, valid.reason), false);
 }
 
 export async function dismissWorkInstruction(
   input: { workId: number; justification: string },
   perform: Perform,
 ) {
-  const valid = parse(dismissInstructionSchema, input);
-  await perform(() => dismissInstruction(valid.workId, valid.justification));
+  const valid = {
+    workId: input.workId,
+    justification: input.justification,
+  };
+  await perform(
+    () => dismissInstruction(valid.workId, valid.justification),
+    false,
+  );
 }
 
 export async function recordScheduledVisitExecution(
@@ -139,14 +119,21 @@ export async function recordScheduledVisitExecution(
   start: string,
   perform: Perform,
 ) {
-  const valid = parse(recordVisitExecutionSchema, {
+  if (visitId === null) return;
+
+  const valid = {
     visitId,
     start,
-  });
-  await perform(() => recordVisitExecution(valid.visitId, valid.start, null));
+  };
+  await perform(
+    () => recordVisitExecution(valid.visitId, valid.start, null),
+    false,
+  );
 }
 
 export async function reopenWorkInstruction(workId: number, perform: Perform) {
-  const valid = parse(reopenInstructionSchema, { workId });
-  await perform(() => reopenInstruction(valid.workId));
+  const valid = {
+    workId
+  };
+  await perform(() => reopenInstruction(valid.workId), false);
 }

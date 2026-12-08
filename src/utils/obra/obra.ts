@@ -1,5 +1,34 @@
 export function getErrorMessage(error: unknown) {
-    return error instanceof Error ? error.message : "Não foi possível concluir a operação.";
+    if (typeof error === "string" && error.trim()) return error;
+
+    if (error && typeof error === "object") {
+        const rpcError = error as {
+            code?: unknown;
+            message?: unknown;
+            details?: unknown;
+        };
+        const code = typeof rpcError.code === "string" ? rpcError.code : "";
+        const message = typeof rpcError.message === "string" ? rpcError.message.trim() : "";
+
+        if (code === "42501") {
+            return message
+                ? `Sem permissão: ${message}`
+                : "Sem permissão para concluir esta operação.";
+        }
+
+        if (code === "22023") {
+            return message || "Os dados informados não atendem a uma regra da operação.";
+        }
+
+        if (message) return message;
+        if (typeof rpcError.details === "string" && rpcError.details.trim()) {
+            return rpcError.details.trim();
+        }
+    }
+
+    return error instanceof Error
+        ? error.message
+        : "Não foi possível concluir a operação.";
 }
 
 export const labels = {

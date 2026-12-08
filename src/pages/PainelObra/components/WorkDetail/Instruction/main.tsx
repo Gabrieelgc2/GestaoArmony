@@ -21,15 +21,21 @@ export function InstructionPanel({
 }) {
   const [busy, setBusy] = useState(false);
 
-  async function perform(action: () => Promise<unknown>): Promise<boolean> {
+  async function perform(
+    action: () => Promise<unknown>,
+    reportError = true,
+  ): Promise<boolean> {
     setBusy(true);
     try {
       await action();
       await onRefresh();
       return true;
     } catch (error) {
-      onError(getErrorMessage(error));
-      return false;
+      if (reportError) {
+        onError(getErrorMessage(error));
+        return false;
+      }
+      throw error;
     } finally {
       setBusy(false);
     }

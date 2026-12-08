@@ -19,7 +19,7 @@ type Props = {
   detail: InstructionDetail;
   canAct: boolean;
   busy: boolean;
-  perform: (action: () => Promise<unknown>) => Promise<boolean>;
+  perform: (action: () => Promise<unknown>, reportError?: boolean) => Promise<boolean>;
   onError: (message: string) => void;
 };
 
