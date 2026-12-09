@@ -144,6 +144,7 @@ export default function WorkMain({ workId, accessStages, onBack, onError, onChan
           />
         ) : (
           <WorkStagesSection
+            instruction={instruction}
             stages={stages}
             onViewDetail={(stage) => setSelectedStageCode(stage.etapa_codigo)}
           />

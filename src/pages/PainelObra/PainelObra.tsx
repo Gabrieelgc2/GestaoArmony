@@ -10,7 +10,6 @@ import AgendaView from "./components/Agenda/AgendaView";
 import ChangeRequests from "./components/ChangeRequests";
 import WorkMain from "./components/WorkDetail/WorkMain";
 import { LogOut } from "lucide-react";
-
 import type { MyAccess, AgendaSummary } from "../../types/obra";
 import WorkTable from "./components/WorkTable";
 
@@ -19,6 +18,7 @@ type PortalPage = "obras" | "agenda" | "solicitacoes";
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Não foi possível carregar o seu acesso.";
 }
+
 export default function PainelObra() {
   const navigate = useNavigate();
   const { signOut } = UserAuth();

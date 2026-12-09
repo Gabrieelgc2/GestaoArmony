@@ -27,7 +27,7 @@ export function WorkStageDetail({
           className="mb-2 text-sm font-semibold text-blue-700 hover:underline"
           onClick={onBack}
         >
-          ← Voltar às etapas
+        ← Voltar às etapas
         </button>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -36,7 +36,7 @@ export function WorkStageDetail({
             {labels[stage.situacao]}
           </span>
         </div>
-        {stage.etapa_codigo === "INSTRUCAO" && instruction ?
+        {stage.etapa_codigo === "INSTRUCAO" ?
         <span className="text-sm">
           Prazo, endereço e instrução podem ser alterados a qualquer momento, mesmo com a obra em outra etapa. Cada alteração fica no histórico.
         </span>

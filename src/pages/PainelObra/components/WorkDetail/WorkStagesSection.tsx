@@ -1,11 +1,13 @@
-import type { WorkStage } from "@/types/obra";
+import type { InstructionDetail, WorkStage } from "@/types/obra";
 import { labels, styles } from "@/utils/obra/obra";
 
 export function WorkStagesSection({
   stages,
+  instruction,
   onViewDetail,
 }: {
   stages: WorkStage[];
+  instruction: InstructionDetail | null;
   onViewDetail: (stage: WorkStage) => void;
 }) {
   return (
@@ -19,6 +21,15 @@ export function WorkStagesSection({
             </span>
           </div>
           {stage.parcial && <p className="mt-2 text-sm text-slate-600">Parcial: {stage.parcial}</p>}
+          {stage.etapa_codigo === "INSTRUCAO" ? (
+            <p className="mt-3 text-sm text-slate-500">
+              Prazo acordado: {instruction?.prazo_status}
+              <br />
+              Endereço de instalação: {instruction?.endereco_status}
+              <br />
+              Instrução de Obra: {instruction?.instrucao_status}
+            </p>
+          ) : null}
           <button
             type="button"
             className="mt-3 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white"

@@ -69,7 +69,7 @@ export const fetchWorkHistory = (obra: number, etapa?: string | null) =>
 
 export async function fetchAgendaSummary() {
   const rows = await rpcRows<AgendaSummary>("minha_agenda_resumo");
-  if (!rows[0]) throw new Error("O RPC minha_agenda_resumo não retornou os indicadores da agenda.");
+  if (!rows[0]) return { hoje: 0, proximas: 0, atrasadas: 0, no_titulo: 0 };
   return rows[0];
 }
 
