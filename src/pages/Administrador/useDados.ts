@@ -1,8 +1,12 @@
 import { supabase } from "@/supabaseClient";
 import { createClient } from "@supabase/supabase-js";
 import type {
+    DadosUsuarioAdmin,
     Empresa_Usuario,
+    EmpresaDisponivel,
     EditarUsuarioInput,
+    EtapaDisponivel,
+    funcoes_disponiveis,
     NovoUsuarioInput,
     ResultadoEditarUsuario,
     ResultadoSalvarUsuario,
@@ -24,57 +28,76 @@ criado_em
 )
 `;
 
-const usuariosSelect = `
-id,
-nome,
-email,
-telefone,
-ativo,
-usuario_perfil (
-perfil_codigo
-)
-`
-
 export async function carregarDadosMaster(): Promise<{
     empresas: Empresa_Usuario[];
-    usuarios: Usuario_Disponivel[];
 }> {
-    const [empresasResult, usuariosResult] = await Promise.all([
-        supabase.from("empresas").select(empresasUsuariosSelect).order("nome"),
-        supabase.from("usuarios").select(usuariosSelect).order("nome"),
-    ]);
+    const empresasResult = await supabase
+        .from("empresas")
+        .select(empresasUsuariosSelect)
+        .order("nome");
     if (empresasResult.error) throw empresasResult.error;
-    if (usuariosResult.error) throw usuariosResult.error;
-
-    type UsuarioComPerfis = {
-        id: string;
-        nome: string;
-        email: string;
-        telefone: string | null;
-        ativo: boolean;
-        usuario_perfil: { perfil_codigo: string }[];
-    };
-    const usuarios = (usuariosResult.data ?? []) as unknown as UsuarioComPerfis[];
 
     return {
         empresas: (empresasResult.data ?? []) as unknown as Empresa_Usuario[],
-        usuarios: usuarios.map((usuario) => {
-            const perfis = usuario.usuario_perfil.map((perfil) => perfil.perfil_codigo);
-            const sigla = usuario.nome
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((parte) => parte[0] ?? "")
-                .join("")
-                .toUpperCase();
-            return {
-                ...usuario,
-                perfis,
-                sigla,
-                situacao: usuario.ativo ? "Ativo" as const : "Inativo" as const,
-            };
-        }) as Usuario_Disponivel[],
     };
+}
+
+export async function carregarFuncoesDisponiveis(): Promise<funcoes_disponiveis[]> {
+    const { data, error } = await supabase.rpc("funcoes_disponiveis");
+    if (error) throw error;
+    return (data ?? []) as funcoes_disponiveis[];
+}
+
+export async function carregarEtapasDisponiveis(): Promise<EtapaDisponivel[]> {
+    const { data, error } = await supabase.rpc("etapas_disponiveis");
+    if (error) throw error;
+    return (data ?? []) as EtapaDisponivel[];
+}
+
+export async function carregarEmpresasDisponiveis(): Promise<EmpresaDisponivel[]> {
+    const { data, error } = await supabase.rpc("listar_empresas", {
+        p_busca: null,
+        p_ativa: true,
+    });
+    if (error) throw error;
+    return (data ?? []) as EmpresaDisponivel[];
+}
+
+export async function carregarUsuarios(filtros: {
+    busca?: string | null;
+    funcao?: string | null;
+    empresa?: number | null;
+    ativo?: boolean | null;
+} = {}): Promise<Usuario_Disponivel[]> {
+    const { data, error } = await supabase.rpc("listar_usuarios", {
+        p_busca: filtros.busca?.trim() || null,
+        p_funcao: filtros.funcao || null,
+        p_empresa: filtros.empresa ?? null,
+        p_ativo: filtros.ativo ?? null,
+    });
+    if (error) throw error;
+
+    return ((data ?? []) as Omit<Usuario_Disponivel, "sigla" | "situacao">[]).map((usuario) => ({
+        ...usuario,
+        sigla: usuario.nome
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((parte) => parte[0] ?? "")
+            .join("")
+            .toUpperCase(),
+        situacao: usuario.ativo ? "Ativo" : "Inativo",
+    }));
+}
+
+export async function carregarDadosUsuario(usuarioId: string): Promise<DadosUsuarioAdmin> {
+    const { data, error } = await supabase.rpc("dados_do_usuario", {
+        p_id: usuarioId,
+    });
+    if (error) throw error;
+    const usuario = Array.isArray(data) ? data[0] : data;
+    if (!usuario) throw new Error("O RPC dados_do_usuario não retornou o usuário.");
+    return usuario as DadosUsuarioAdmin;
 }
 
 export async function carregarUsuariosDisponiveis(codigoHetmo: number, busca?: string): Promise<UsuarioElegivel[]> {
@@ -144,20 +167,18 @@ export async function salvarNovoUsuario(input: NovoUsuarioInput): Promise<Result
         p_email: email,
         p_telefone: input.telefone?.trim() || null,
         p_ativo: input.ativo,
-        p_perfis: input.perfis,
-        p_empresas: input.empresas,
+        p_funcao: input.funcao,
+        p_master: input.master,
+        p_admin: input.acesso_admin,
+        p_decide: input.decide_pedidos,
+        p_coord: input.coord,
+        p_etapas_completo: input.etapas_completo,
+        p_etapas_consulta: input.etapas_consulta,
+        p_empresas: input.master ? [] : input.empresas,
         p_por: usuarioCriador.id,
     });
     if (error) {
-        if (error.code === "23505") {
-            throw new Error("Este e-mail já está sendo usado por outro usuário. A conta já foi criada no Auth, mas os dados administrativos não foram salvos.");
-        }
-        if (error.code === "23503") {
-            throw new Error("O Supabase Auth não reconheceu o ID do usuário. A conta pode ter sido criada no Auth, mas os dados administrativos não foram salvos.");
-        }
-        throw new Error(
-            `A conta foi criada no Auth, mas não foi possível salvar os dados administrativos${error.code ? ` (${error.code})` : ""}: ${error.message}`,
-        );
+        throw error;
     }
     if (data !== "criado" && data !== "atualizado") {
         throw new Error(`O RPC criar_usuario retornou um resultado inesperado: ${String(data)}.`);
@@ -174,9 +195,15 @@ export async function editarUsuario(input: EditarUsuarioInput): Promise<Resultad
         p_id: input.id,
         p_nome: input.nome.trim(),
         p_email: input.email.trim().toLowerCase(),
-        p_telefone: input.telefone?.trim(),
+        p_telefone: input.telefone?.trim() ?? null,
         p_ativo: input.ativo,
-        p_perfis: input.perfis,
+        p_funcao: input.funcao,
+        p_master: input.master,
+        p_admin: input.acesso_admin,
+        p_decide: input.decide_pedidos,
+        p_coord: input.coord,
+        p_etapas_completo: input.etapas_completo,
+        p_etapas_consulta: input.etapas_consulta,
         p_empresas: input.empresas,
         p_por: user.id,
     });
@@ -189,7 +216,6 @@ export async function editarUsuario(input: EditarUsuarioInput): Promise<Resultad
     if (data !== "atualizado") {
         throw new Error(`O RPC editar_usuario retornou um resultado inesperado: ${String(data)}.`);
     }
-    console.log("Teste:", error)
     return data;
 }
 

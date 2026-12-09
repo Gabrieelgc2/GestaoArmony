@@ -5,7 +5,7 @@ import { AdminNavigation } from './AdminNavigation';
 import { EmpresasTable } from './Empresas/EmpresasTable';
 import { ModalEditarEmpresa } from './Empresas/Modal';
 import { ModalUsuario } from './Usuarios/ModalUsuario';
-import { ModalEditarUsuario } from './Usuarios/ModalEditarUsuario';
+import { ModalEditarUsuario } from './Usuarios/Editar/ModalEditarUsuario';
 import { UsuariosTable } from './Usuarios/UsuariosTable';
 import { usePainelAdm } from './usePainelAdm';
 import { useAuth } from '@/hooks/useAuth';
@@ -91,7 +91,10 @@ export const AdministracaoPage: React.FC = () => {
           {activeTab === 'usuarios' && (
             <UsuariosTable
               usuarios={hook.usuarios}
-              empresas={hook.empresas}
+              empresas={hook.empresasDisponiveis}
+              funcoes={hook.funcoes}
+              loading={hook.usersLoading}
+              onFiltersChange={hook.carregarUsuariosFiltrados}
               onNovoUsuario={() => setModalNovoUsuarioAberto(true)}
               onEditarUsuario={(user) => setUsuarioEmEdicao(user)}
             />
@@ -114,7 +117,6 @@ export const AdministracaoPage: React.FC = () => {
         {modalNovoUsuarioAberto && (
           <ModalUsuario
             isOpen={modalNovoUsuarioAberto}
-            empresas={hook.empresas}
             onClose={() => setModalNovoUsuarioAberto(false)}
             onSave={handleSalvarNovoUsuario}
           />
@@ -125,7 +127,6 @@ export const AdministracaoPage: React.FC = () => {
             key={usuarioEmEdicao.id}
             isOpen={Boolean(usuarioEmEdicao)}
             usuario={usuarioEmEdicao}
-            empresas={hook.empresas}
             onClose={() => setUsuarioEmEdicao(null)}
             onSave={handleEditarUsuario}
           />
