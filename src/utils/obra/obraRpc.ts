@@ -1,5 +1,6 @@
 import { supabase } from "@/supabaseClient";
 import type { MyAccess, CompanyOption, WorkRow, WorkHeader, WorkStage, WorkChecklist, InstructionDetail, WorkItemRow, HistoryRow, AgendaSummary, CalendarDay, AppointmentRow, ChangeRequest, VisitUser } from "@/types/obra";
+import { recifeToday, toRecifeIso } from "../DataConfig";
 
 async function rpcRows<T>(name: string, args?: Record<string, unknown>): Promise<T[]> {
   const { data, error } = await supabase.rpc(name, args);

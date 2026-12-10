@@ -49,6 +49,7 @@ export default function WorkTable({ stages, onOpenWork }: Props) {
       empresa: company ? Number(company) : null,
       cliente: customer,
       limite: limit,
+      numero: number,
       deslocamento: offset,
     })
       .then((result) => {

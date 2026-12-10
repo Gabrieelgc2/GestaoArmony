@@ -1,4 +1,4 @@
-import { formatTime, toRecifeIso } from "@/utils/DataConfig";
+import { formatTime, recifeToday, toRecifeIso } from "@/utils/DataConfig";
 import type { AppointmentRow } from "@/types/obra";
 import {
   cancelVisitChangeRequest,
@@ -71,7 +71,7 @@ export function AppointmentCard({
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {appointment.estado !== "executada" && (
-          <button disabled={busy} onClick={() => void act(() => recordVisitExecution(appointment.visita_id, new Date().toISOString(), null))} 
+          <button disabled={busy} onClick={() => void act(() => recordVisitExecution(appointment.visita_id, recifeToday(), null))} 
           className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
             Registrar execução
           </button>
