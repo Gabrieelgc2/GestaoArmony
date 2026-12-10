@@ -7,7 +7,6 @@ import {
 } from "../../../../utils/obra/obraRpc";
 import { useState } from "react";
 import { getErrorMessage } from "@/utils/obra/obra";
-import { appointmentParticipants } from "@/utils/Agenda";
 import { ModalChangeForm } from "./ModalChangeForm";
 import { PessoaTag } from "@/components/PessoaTag";
 

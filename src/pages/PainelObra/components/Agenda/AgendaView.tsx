@@ -140,7 +140,7 @@ export default function AgendaView({ onChanged }: Props) {
                 >
                   <span className="font-semibold">{index + 1}</span>
                   {totals && (
-                    <span className="flex gap-1 text-[9px] font-bold">
+                    <span className="flex gap-1 text-sm font-bold">
                       {totals.atrasadas > 0 && <span className="text-red-500">●{totals.atrasadas}</span>}
                       {totals.agendadas > 0 && <span className="text-yellow-500">●{totals.agendadas}</span>}
                       {totals.executadas > 0 && <span className="text-emerald-400">●{totals.executadas}</span>}
@@ -158,7 +158,7 @@ export default function AgendaView({ onChanged }: Props) {
 
             <span className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded-md bg-yellow-500 border border-yellow-200" />
-              Pendente
+              Agendadas
             </span>
 
             <span className="flex items-center gap-1.5">
