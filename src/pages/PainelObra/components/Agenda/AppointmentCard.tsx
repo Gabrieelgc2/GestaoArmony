@@ -9,6 +9,7 @@ import { useState } from "react";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { appointmentParticipants } from "@/utils/Agenda";
 import { ModalChangeForm } from "./ModalChangeForm";
+import { PessoaTag } from "@/components/PessoaTag";
 
 export function AppointmentCard({
   appointment,
@@ -51,9 +52,10 @@ export function AppointmentCard({
           <p className="text-sm text-slate-600">
             {formatTime(appointment.inicio)} · {appointment.empresa_nome}
           </p>
-          <p className="text-xs text-slate-500">
-            {appointment.endereco || "Endereço não informado"}
-          · Participantes: {appointmentParticipants(appointment.participantes) || "—"}
+          <p className="text-sm text-slate-600">
+           Localização: {appointment.endereco || "Endereço não informado"}
+            <br/>
+            <PessoaTag name={appointment.participantes || "—"} /> 
           </p>
           {appointment.observacao && 
           <p className="mt-1 text-xs text-slate-500">Obs.: {appointment.observacao}

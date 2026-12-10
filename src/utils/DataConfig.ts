@@ -17,12 +17,26 @@ export function recifeToday() {
 
 export function formatTime(value: string) {
   if (!value) return "—";
-  return new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
+
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "—";
+
+  const parts = new Intl.DateTimeFormat("pt-BR", {
+    day: "numeric",
+    month: "long",
+    hour: "numeric",
+    minute: "2-digit",
     timeZone: "America/Recife",
-  }).format(new Date(value));
+  }).formatToParts(date);
+
+  const day = parts.find((p) => p.type === "day")?.value;
+  const month = parts.find((p) => p.type === "month")?.value;
+  const hour = parts.find((p) => p.type === "hour")?.value;
+  const minute = parts.find((p) => p.type === "minute")?.value;
+
+  return `${day} de ${month} às ${hour}:${minute}`;
 }
+
 
 export function toRecifeIso(value: string) {
   if (!value) return "";

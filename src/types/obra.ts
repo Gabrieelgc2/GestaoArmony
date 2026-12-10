@@ -133,7 +133,7 @@ export interface AppointmentRow {
   endereco: string | null;
   contato_cliente: string | null;
   empresa_nome: string;
-  participantes: { usuario_id: string; nome: string }[] | null;
+  participantes: string[] | string | null;
   observacao: string | null;
   estado: "agendada" | "atrasada" | "executada";
   pedido_id: string | null;
