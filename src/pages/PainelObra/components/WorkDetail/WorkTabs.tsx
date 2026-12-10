@@ -14,7 +14,7 @@ export function WorkTabs({
   onChange: (tab: WorkTab) => void;
 }) {
   return (
-    <nav className="flex flex-wrap border-b border-slate-200" aria-label="Seções da obra">
+    <nav className="flex flex-wrap border-b bg-white border-slate-200 rounded-md" aria-label="Seções da obra">
       {tabs.map(({ key, label }) => (
         <button
           key={key}
