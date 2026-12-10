@@ -6,7 +6,7 @@ import PrivateRoute from "@/components/PrivateRoute";
 // import { PainelInspetor } from "@/pages/Inspetor/Painel/PainelInspetor";
 // import AgendaPlanejadorPage from "@/pages/Planejador/Calendario/AgendaPlanejador";
 import EsquecerSenha from "@/components/forms/EsquecerSenha";
-import { AdministracaoPage } from "@/pages/Administrador/main";
+import { AdministracaoPage } from "@/pages/Administrador/Empresas/main";
 import PainelObra from "@/pages/PainelObra/PainelObra";
 import AdminAccessRoute from "@/components/AdminAccessRoute";
 

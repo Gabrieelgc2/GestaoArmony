@@ -5,7 +5,7 @@ import {
 } from "../../../utils/obra/obraRpc";
 import type { ChangeRequest } from "@/types/obra";
 import { getErrorMessage } from "@/utils/obra/obra";
-import { formatDate } from "@/pages/Coordenador/DateLogic";
+import { formatDate } from "@/utils/formatWorkDate";
 
 type Props = { onChanged: () => void };
 

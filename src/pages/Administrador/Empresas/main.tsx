@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import type{ Usuario_Disponivel, AdminTab, Empresa_Usuario } from '../../types/admin.types';
+import type{ Usuario_Disponivel, AdminTab, Empresa_Usuario } from '../../../types/admin.types';
 import AdminHeader from './AdminHeader';
 import { AdminNavigation } from './AdminNavigation';
-import { EmpresasTable } from './Empresas/EmpresasTable';
-import { ModalEditarEmpresa } from './Empresas/Modal';
-import { ModalUsuario } from './Usuarios/ModalUsuario';
-import { ModalEditarUsuario } from './Usuarios/Editar/ModalEditarUsuario';
-import { UsuariosTable } from './Usuarios/UsuariosTable';
-import { usePainelAdm } from './usePainelAdm';
+import { EmpresasTable } from './EmpresasTable';
+import { ModalEditarEmpresa } from './ModalEditarEmpresa';
+import { ModalUsuario } from '../Usuarios/ModalUsuario';
+import { ModalEditarUsuario } from '../Usuarios/Editar/ModalEditarUsuario';
+import { UsuariosTable } from '../Usuarios/UsuariosTable';
+import { usePainelAdm } from '../usePainelAdm';
 import { useAuth } from '@/hooks/useAuth';
-import { associarUsuarioEmpresa, atualizarEmpresa, editarUsuario, removerUsuarioEmpresa, salvarNovoUsuario } from './useDados';
-import type { EditarUsuarioInput, NovoUsuarioInput } from '../../types/admin.types';
+import { associarUsuarioEmpresa, atualizarEmpresa, editarUsuario, removerUsuarioEmpresa, salvarNovoUsuario } from '../useDados';
+import type { EditarUsuarioInput, NovoUsuarioInput } from '../../../types/admin.types';
+import { useNavigate } from 'react-router-dom';
+
 
 export const AdministracaoPage: React.FC = () => {
+  const navigate = useNavigate();
   const hook = usePainelAdm();
   const [activeTab, setActiveTab] = useState<AdminTab>('empresas');
   const [empresaEmEdicao, setEmpresaEmEdicao] = useState<Empresa_Usuario | null>(null);
@@ -39,7 +42,7 @@ export const AdministracaoPage: React.FC = () => {
 
   const handleRemoverUsuario = async (usuarioId: string, nomeUsuario: string, codigoHetmo: number) => {
     let resultado = await removerUsuarioEmpresa(usuarioId, codigoHetmo);
-    if (resultado === 'removido' || 'nao_associado') return;
+    if (resultado === 'removido' || resultado === 'nao_associado') return;
     if (resultado === 'ultima_empresa' || resultado === 'tem_visitas_agendadas') {
       const aviso = resultado === 'ultima_empresa'
         ? `${nomeUsuario} ficará sem empresa associada e poderá perder acesso às obras. Deseja remover mesmo assim?`
@@ -73,6 +76,11 @@ export const AdministracaoPage: React.FC = () => {
           signOut={signOut}
           isLoggingOut={isLoggingOut}
         />
+
+        <button className="text-sm font-semibold text-blue-700 hover:underline mb-3"
+        onClick={() => navigate(-1)}>
+        ← Voltar ao portal
+        </button>
 
         {hook.error && <p role="alert" className="mb-4 text-sm text-rose-700">{hook.error}</p>}
 

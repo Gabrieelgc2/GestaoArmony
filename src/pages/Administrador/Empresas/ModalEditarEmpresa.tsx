@@ -107,7 +107,8 @@ export const ModalEditarEmpresa: React.FC<ModalEditarEmpresaProps> = ({
     setSaving(true);
     setErrorMessage(null);
     try {
-      await onSave({ ...empresa, nome, cnpj: cnpj || null, cidade: cidade || null, ativa });
+      await onSave({ 
+      ...empresa, nome, cnpj: cnpj || null, cidade: cidade || null, ativa });
       onClose();
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Não foi possível salvar a empresa.');
@@ -236,7 +237,7 @@ export const ModalEditarEmpresa: React.FC<ModalEditarEmpresaProps> = ({
                 <option value="">Escolha um usuário...</option>
                 {usuariosDisponiveis.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.nome} ({u.perfis.join(', ')})
+                    {u.nome}
                   </option>
                 ))}
               </select>

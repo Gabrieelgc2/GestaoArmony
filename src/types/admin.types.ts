@@ -75,7 +75,6 @@ export interface UsuarioElegivel {
     id: string;
     nome: string;
     email: string;
-    perfis: string[];
 }
 
 export interface UsuarioAssociado extends UsuarioElegivel {

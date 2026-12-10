@@ -1,6 +1,6 @@
 import React from "react";
 import { Building2, Users, LogOut } from 'lucide-react';
-import type { AdminTab } from "../../types/admin.types";
+import type { AdminTab } from "@/types/admin.types";
 
 interface AdminNavigationProps {
     activeTab: AdminTab;
@@ -24,7 +24,7 @@ export const AdminNavigation: React.FC<AdminNavigationProps> = ({
         { id: 'usuarios' as AdminTab, label: 'Usuários', icon: Users, count: usuariosCount },
     ];
     return (
-        <nav className="bg-white rounded-2xl shadow-sm border border-slate-100 p-2 mb-8 flex flex-col items-center md:flex-row justify-between">
+        <nav className="bg-white rounded-2xl shadow-sm border border-slate-100 p-2 mb-6 flex flex-col items-center md:flex-row justify-between">
             <div className="flex items-center justify-between">
                 {tabs.map((tab) => {
                     const Icon = tab.icon;
