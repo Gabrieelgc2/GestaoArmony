@@ -6,6 +6,7 @@ import {
 import type { ChangeRequest } from "@/types/obra";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { formatDate } from "@/utils/formatWorkDate";
+import { formatTime } from "@/utils/DataConfig";
 
 type Props = { onChanged: () => void };
 
@@ -72,23 +73,29 @@ export default function ChangeRequests({ onChanged }: Props) {
           Não há solicitações de mudança pendentes.
         </p>
       )}
-      {requests.map((request) => (
-        <article key={request.pedido_id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+      {requests.map((request) => (    
+        <article key={request.pedido_id} 
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-start justify-between">
             <div>
               <p className="font-bold">
                 {request.tipo_pedido === "REMARCAR" ? "Pedido para remarcar" : "Pedido para cancelar"} · {request.visita_tipo === "INSTRUCAO" ? "Instrução" : "Medição"}
               </p>
               <p className="text-sm text-slate-600">Obra #{request.numero}{request.versao ? ` · ${request.versao}` : ""} — {request.cliente}</p>
-              <p className="text-xs text-slate-500">{request.empresa_nome} · Solicitado por {request.solicitado_por_nome} em {formatDate(new Date(request.solicitado_em))}</p>
+              <p className="text-xs text-slate-500">{request.empresa_nome} · Solicitado por {request.solicitado_por_nome} em {formatTime(new Date(request.solicitado_em))}</p>
             </div>
             <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">Pendente</span>
           </div>
-          <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-            <div><dt className="text-xs font-bold text-slate-500">Data atual</dt><dd>{formatDate(new Date(request.inicio_atual))}</dd></div>
+          <div className="flex flex-col gap-2">
+            <div>
+              <dt className="text-xs font-bold text-slate-500">Data atual</dt>
+              <dd>{formatDate(new Date(request.inicio_atual))}</dd>
+              </div>
             {request.novo_inicio && <div><dt className="text-xs font-bold text-slate-500">Nova data solicitada</dt><dd>{formatDate(new Date(request.novo_inicio))}</dd></div>}
             <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-500">Justificativa</dt><dd>{request.justificativa}</dd></div>
-          </dl>
+          </div>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <button disabled={busy === request.pedido_id} onClick={() => void decide(request.pedido_id, true, null)} className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
               Aprovar

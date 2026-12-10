@@ -15,7 +15,7 @@ export function recifeToday() {
   return parts;
 }
 
-export function formatTime(value: string) {
+export function formatTime(value: string | Date) {
   if (!value) return "—";
 
   const date = new Date(value);

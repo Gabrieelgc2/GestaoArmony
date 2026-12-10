@@ -73,7 +73,7 @@ export function ModalChangeForm({
         Justificativa
         <textarea
           id={`${id}-reason`}
-          rows={2}
+          rows={4}
           required
           value={reason}
           onChange={(event) => setReason(event.target.value)}
