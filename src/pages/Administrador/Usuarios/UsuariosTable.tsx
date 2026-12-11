@@ -155,12 +155,16 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
                 <td className="py-4 px-6 text-center font-bold text-slate-700 text-xs">
                   {user.todas_empresas ? 'Todas' : user.empresas.length}
                 </td>
-                <td className="py-4 px-6 text-center text-xs text-slate-700">
+                <td className="py-4 px-6 text-slate-700">
+                  <div className="flex flex-wrap gap-1">
                   <span>{user.etapas_completo.length} completo</span>
-                  <span className="mx-1 text-slate-300">·</span>
+                  <span>-</span>
                   <span>{user.etapas_consulta.length} consulta</span>
+                  </div>
                 </td>
-                <td className="py-4 px-6"><StatusBadge status={user.situacao} /></td>
+                <td className="py-4 px-6">
+                  <StatusBadge status={user.situacao} />
+                </td>
                 <td className="py-4 px-6 text-right">
                   <button
                     onClick={() => onEditarUsuario?.(user)}
