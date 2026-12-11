@@ -4,7 +4,7 @@ import {
   cancelVisitChangeRequest,
   recordVisitExecution,
   requestVisitChange,
-} from "../../../../utils/obra/obraRpc";
+} from "../../../utils/obra/obraRpc";
 import { useState } from "react";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { ModalChangeForm } from "./ModalChangeForm";

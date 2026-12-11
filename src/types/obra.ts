@@ -171,6 +171,13 @@ export interface ChangeRequest {
   justificativa: string;
 }
 
+export interface StageCounter {
+  etapa_codigo: string | null;
+  nome: string;
+  ordem: number;
+  n_obras: number;
+}
+
 export interface VisitUser {
   usuario_id: string;
   nome: string;

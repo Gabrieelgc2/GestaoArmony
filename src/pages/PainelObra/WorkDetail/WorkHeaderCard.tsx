@@ -1,5 +1,5 @@
 import type { WorkHeader, WorkStage } from "@/types/obra";
-import { formatWorkDate } from "../../../../utils/formatWorkDate";
+import { formatWorkDate } from "../../../utils/formatWorkDate";
 
 export function WorkHeaderCard({
   header,

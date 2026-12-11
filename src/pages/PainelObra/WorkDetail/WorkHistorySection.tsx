@@ -1,5 +1,5 @@
 import type { AccessStage, HistoryRow } from "@/types/obra";
-import { formatWorkDate } from "../../../../utils/formatWorkDate";
+import { formatWorkDate } from "../../../utils/formatWorkDate";
 
 export function WorkHistorySection({
   history,

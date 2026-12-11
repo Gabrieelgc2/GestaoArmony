@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   decideVisitChangeRequest,
   fetchChangeRequests,
-} from "../../../utils/obra/obraRpc";
+} from "../../utils/obra/obraRpc";
 import type { ChangeRequest } from "@/types/obra";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { formatDate } from "@/utils/formatWorkDate";

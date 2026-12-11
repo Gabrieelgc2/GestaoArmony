@@ -3,7 +3,7 @@ import {
   fetchAgenda,
   fetchAgendaSummary,
   fetchCalendar,
-} from "../../../../utils/obra/obraRpc";
+} from "../../../utils/obra/obraRpc";
 import { dateKey, dayBounds, recifeToday } from "@/utils/DataConfig";
 import { AppointmentCard } from "./AppointmentCard";
 import { getErrorMessage } from "@/utils/obra/obra";

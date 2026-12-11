@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import {
   fetchCompanies,
   fetchWorks,
-} from "../../../utils/obra/obraRpc";
+  fetchStageCounters
+} from "@/utils/obra/obraRpc";
 
-import type { AccessStage, CompanyOption, WorkRow } from "@/types/obra";
+import type { AccessStage, CompanyOption, WorkRow, StageCounter } from "@/types/obra";
 
 type Props = {
   stages: AccessStage[];
@@ -23,6 +24,7 @@ export default function WorkTable({ stages, onOpenWork }: Props) {
   const [customer, setCustomer] = useState("");
   const [number, setNumber] = useState("");
   const [offset, setOffset] = useState(0);
+  const [counters, setCounters] = useState<StageCounter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const limit = 50;
@@ -69,6 +71,26 @@ export default function WorkTable({ stages, onOpenWork }: Props) {
     };
   }, [company, customer, number, offset, selectedStages]);
 
+  useEffect(() => {
+    let active = true;
+    fetchStageCounters({
+      empresa: company ? Number(company) : null,
+      cliente: customer,
+      numero: number,
+    })
+    .then((result) => {
+      if (active) {
+        setCounters(result)
+      }
+    })
+    .catch((cause: unknown) => {
+      if (active) setError(getErrorMessage(cause));
+    });
+    return () => {
+      active = false;
+    };
+  }, [company, customer, number]);
+
   function toggleStage(code: string) {
     setOffset(0);
     setSelectedStages((current) =>
@@ -84,11 +106,19 @@ export default function WorkTable({ stages, onOpenWork }: Props) {
     setOffset(0);
   }
 
+  const allCount = counters.find((counter) => counter.etapa_codigo === null)?.n_obras ?? 0;
+
+  const stageCounts = new Map(
+    counters
+    .filter((counter) => counter.etapa_codigo !== null)
+    .map((counter) => [counter.etapa_codigo, counter.n_obras])
+  );
+
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <button
-          className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
+          className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
             selectedStages.length ? "border-slate-200 bg-white" : "border-blue-200 bg-blue-50 text-blue-800"
           }`}
           onClick={() => {
@@ -97,11 +127,14 @@ export default function WorkTable({ stages, onOpenWork }: Props) {
           }}
         >
           Todas as etapas
+          <div className="text-sm font-extrabold text-blue-600">
+            {allCount}
+            </div>
         </button>
         {stages.map((stage) => (
           <button
             key={stage.codigo}
-            className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
+            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold ${
               selectedStages.includes(stage.codigo)
                 ? "border-blue-200 bg-blue-50 text-blue-800"
                 : "border-slate-200 bg-white text-slate-700"
@@ -109,7 +142,10 @@ export default function WorkTable({ stages, onOpenWork }: Props) {
             aria-pressed={selectedStages.includes(stage.codigo)}
             onClick={() => toggleStage(stage.codigo)}
           >
-            {stage.nome}
+            {stage.nome} 
+            <div className="text-sm font-extrabold text-blue-600">
+              {stageCounts.get(stage.codigo)}
+            </div>
           </button>
         ))}
       </div>

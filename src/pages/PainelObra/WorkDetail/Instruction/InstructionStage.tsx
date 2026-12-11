@@ -3,7 +3,7 @@ import { fetchVisitUsers } from "@/utils/obra/obraRpc";
 import type { InstructionDetail, VisitUser } from "@/types/obra";
 import { getErrorMessage, instrucaoStyles } from "@/utils/obra/obra";
 import { toDateTimeInput, toRecifeIso } from "@/utils/DataConfig";
-import { formatWorkDate } from "../../../../../utils/formatWorkDate";
+import { formatWorkDate } from "../../../../utils/formatWorkDate";
 import { PessoaTag } from "@/components/PessoaTag";
 import {
   cancelScheduledVisit,

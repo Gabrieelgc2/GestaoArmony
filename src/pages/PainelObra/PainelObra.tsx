@@ -6,12 +6,12 @@ import {
   fetchMyAccess,
   fetchPendingRequestCount,
 } from "../../utils/obra/obraRpc";
-import AgendaView from "./components/Agenda/AgendaView";
-import ChangeRequests from "./components/ChangeRequests";
-import WorkMain from "./components/WorkDetail/WorkMain";
+import AgendaView from "./Agenda/AgendaView";
+import ChangeRequests from "./ChangeRequests";
+import WorkMain from "./WorkDetail/WorkMain";
 import { LogOut } from "lucide-react";
 import type { MyAccess, AgendaSummary } from "../../types/obra";
-import WorkTable from "./components/WorkTable";
+import WorkTable from "./WorkTable";
 
 type PortalPage = "obras" | "agenda" | "solicitacoes";
 

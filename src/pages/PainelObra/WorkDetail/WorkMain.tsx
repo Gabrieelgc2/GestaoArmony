@@ -5,7 +5,7 @@ import {
   fetchWorkHistory,
   fetchWorkItems,
   fetchWorkStages,
-} from "../../../../utils/obra/obraRpc";
+} from "../../../utils/obra/obraRpc";
 import type {
   AccessStage,
   HistoryRow,
@@ -13,7 +13,7 @@ import type {
   WorkHeader,
   WorkItemRow,
   WorkStage,
-} from "../../../../types/obra";
+} from "../../../types/obra";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { WorkHeaderCard } from "./WorkHeaderCard";
 import { WorkHistorySection } from "./WorkHistorySection";

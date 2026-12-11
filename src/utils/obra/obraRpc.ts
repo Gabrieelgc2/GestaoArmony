@@ -1,5 +1,5 @@
 import { supabase } from "@/supabaseClient";
-import type { MyAccess, CompanyOption, WorkRow, WorkHeader, WorkStage, WorkChecklist, InstructionDetail, WorkItemRow, HistoryRow, AgendaSummary, CalendarDay, AppointmentRow, ChangeRequest, VisitUser } from "@/types/obra";
+import type { MyAccess, CompanyOption, WorkRow, WorkHeader, WorkStage, WorkChecklist, InstructionDetail, WorkItemRow, HistoryRow, AgendaSummary, CalendarDay, AppointmentRow, ChangeRequest, VisitUser, StageCounter } from "@/types/obra";
 import { recifeToday, toRecifeIso } from "../DataConfig";
 
 async function rpcRows<T>(name: string, args?: Record<string, unknown>): Promise<T[]> {
@@ -42,6 +42,19 @@ export function fetchWorks(filters: {
     p_limite: filters.limite ?? 50,
     p_deslocamento: filters.deslocamento ?? 0,
   });
+}
+
+export function fetchStageCounters(filters: {
+  empresa?: number | null;
+  cliente?: string | null;
+  numero?: string | null;
+}= {}) {
+  return rpcRows<StageCounter>("obras_painel_contadores", {
+    p_empresa: filters.empresa ?? null,
+    p_cliente: filters.cliente?.trim() || null,
+    p_numero: filters.numero?.trim() || null,
+    p_situacao: "TODAS",
+  })
 }
 
 export async function fetchWorkHeader(obra: number) {
