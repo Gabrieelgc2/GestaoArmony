@@ -1,11 +1,13 @@
+import { AppBackground } from "../AppBackGround";
 import Card from "../ui/Card/Card";
 import Footer from "./layout/Footer";
 import LoginForm from "./LoginForm";
 
 export default function Login() {
   return (
+    
     <main className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-md space-y-5">
+      <div className="w-full max-w-md space-y-5 z-10">
           <img
             src="../../../pwa-192.png"
             alt="Gestão Armony"

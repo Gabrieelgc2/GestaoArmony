@@ -111,7 +111,7 @@ export default function PainelObra() {
   }
 
   return (
-    <main className="min-h-screen px-4 pb-12 pt-4 text-slate-900 sm:px-6">
+    <main className="min-h-screen px-4 pb-12 pt-4 text-slate-900 sm:px-6 relative z-10">
       <div className="mx-auto max-w-[1500px]">
         <header className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
           <div>
@@ -143,7 +143,7 @@ export default function PainelObra() {
         )}
 
         {workId === null && (
-          <nav className="mb-4 flex flex-wrap border-b border-slate-200" aria-label="Navegação do painel">
+          <nav className="mb-4 flex flex-wrap border-b bg-white rounded-2xl border-slate-200" aria-label="Navegação do painel">
             <button
               aria-current={page === "obras" ? "page" : undefined}
               onClick={() => setPage("obras")}

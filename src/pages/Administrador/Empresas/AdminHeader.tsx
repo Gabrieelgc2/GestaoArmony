@@ -8,7 +8,7 @@ export default function AdminHeader() {
         </h1>
         <div className="flex items-center gap-1.5 mt-1 text-sm font-medium text-slate-500">
         <Smile className="w-4 h-4 text-slate-500" />
-        <span className='text-slate-500'>Bem-vindo, Usuário</span>
+        <span className='text-slate-500 font-bold'>Bem-vindo, Usuário</span>
         </div>
         </header>
     );

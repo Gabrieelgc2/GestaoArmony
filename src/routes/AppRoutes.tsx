@@ -15,8 +15,8 @@ export function AppRoutes() {
     <AuthContextProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Login />} />
 
+          <Route path="/" element={<Login />} />
           <Route path="/esquecer" element={<EsquecerSenha />} />
           <Route element={<PrivateRoute />}>
             <Route element={<AdminAccessRoute />}>

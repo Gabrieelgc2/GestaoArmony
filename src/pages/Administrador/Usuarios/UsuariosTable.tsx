@@ -62,7 +62,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
   const pageItems = usuarios.slice(startIndex, startIndex + PAGE_SIZE);
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+    <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden relative z-10">
       <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 w-full">
           <div className="relative w-72">

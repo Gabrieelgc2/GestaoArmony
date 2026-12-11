@@ -1,9 +1,74 @@
 @import "tailwindcss";
-@layer base {
-  body {
-    min-height: 100vh;
-    background: linear-gradient(-190deg, #f8fafc 0% 40%, #09297f 40% 66%,  rgb(193, 11, 11) 66% 100%);
+
+/* @keyframes float-blue {
+  0% { transform: translate(0px, 0px) scale(1); }
+  100% { transform: translate(60px, -45px) scale(1.12); }
+}
+
+@keyframes float-red {
+  0% { transform: translate(0px, 0px) scale(1); }
+  100% { transform: translate(-60px, -45px) scale(1.12); }
+}
+
+@keyframes fluid-blue {
+  0% {
+    transform: translate3d(-8%, 8%, 0) rotate(-7deg) scale(1);
+    border-radius: 45% 55% 56% 44% / 52% 42% 58% 48%;
   }
+  50% {
+    transform: translate3d(12%, -7%, 0) rotate(5deg) scale(1.14);
+    border-radius: 58% 42% 44% 56% / 44% 58% 42% 56%;
+  }
+  100% {
+    transform: translate3d(-8%, 8%, 0) rotate(-7deg) scale(1);
+    border-radius: 45% 55% 56% 44% / 52% 42% 58% 48%;
+  }
+}
+
+@keyframes fluid-red {
+  0% {
+    transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1);
+    border-radius: 58% 42% 48% 52% / 42% 58% 42% 58%;
+  }
+  50% {
+    transform: translate3d(-14%, -10%, 0) rotate(-6deg) scale(1.12);
+    border-radius: 43% 57% 59% 41% / 55% 45% 55% 45%;
+  }
+  100% {
+    transform: translate3d(8%, 5%, 0) rotate(8deg) scale(1);
+    border-radius: 58% 42% 48% 52% / 42% 58% 42% 58%;
+  }
+}
+
+@keyframes fluid-white {
+  0% {
+    transform: translate3d(-5%, 10%, 0) rotate(-4deg) scale(1);
+    border-radius: 52% 48% 62% 38% / 48% 62% 38% 52%;
+  }
+  50% {
+    transform: translate3d(10%, -12%, 0) rotate(7deg) scale(1.16);
+    border-radius: 61% 39% 46% 54% / 42% 49% 51% 58%;
+  }
+  100% {
+    transform: translate3d(-5%, 10%, 0) rotate(-4deg) scale(1);
+    border-radius: 52% 48% 62% 38% / 48% 62% 38% 52%;
+  }
+}
+
+@theme {
+  --animate-float-blue: float-blue 14s ease-in-out infinite alternate;
+  --animate-float-red: float-red 16s ease-in-out infinite alternate;
+  --animate-fluid-blue: fluid-blue 16s ease-in-out infinite;
+  --animate-fluid-red: fluid-red 19s ease-in-out infinite;
+  --animate-fluid-white: fluid-white 21s ease-in-out infinite;
+} */
+
+@layer base {
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
 .typewriter {
   position: relative;
   display: inline-block;

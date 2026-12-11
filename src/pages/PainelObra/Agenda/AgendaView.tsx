@@ -169,7 +169,7 @@ export default function AgendaView({ onChanged }: Props) {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-bold text-slate-200">{selectedDay ? `Visitas de ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "America/Recife" }).format(new Date(`${selectedDay}T12:00:00-03:00`))}` : "Todas as minhas visitas"}</h2>
+          <h2 className="font-bold text-black">{selectedDay ? `Visitas de ${new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "America/Recife" }).format(new Date(`${selectedDay}T12:00:00-03:00`))}` : "Todas as minhas visitas"}</h2>
           {loading && <p className="text-sm text-slate-200">Carregando agenda...</p>}
           {!loading && appointments.length === 0 && (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
