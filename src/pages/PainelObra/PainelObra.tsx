@@ -122,7 +122,7 @@ export default function PainelObra() {
           {access.mostra_coordenacao && (
             <button
               onClick={() => navigate("/coordenacao")}
-              className="relative isolate inline-flex items-center justify-center rounded-full bg-[#161a20] px-4 py-2 text-sm font-semibold text-[#f0f0f0] transition-shadow duration-200 after:content-[''] after:absolute after:h-[107%] after:w-[102%] after:rounded-full after:bg-gradient-to-br after:from-[#008cff] after:to-[#e100ff] after:-z-10 hover:z-0 hover:after:z-0 hover:shadow-[40px_0_100px_#008cff85,-40px_0_100px_#e100ffbb]"
+              className="cursor-pointer relative isolate inline-flex items-center justify-center rounded-full bg-[#161a20] px-4 py-2 text-sm font-semibold text-[#f0f0f0] transition-shadow duration-200 after:content-[''] after:absolute after:h-[107%] after:w-[102%] after:rounded-full after:bg-gradient-to-br after:from-[#008cff] after:to-[#e100ff] after:-z-10 hover:z-0 hover:after:z-0 hover:shadow-[40px_0_100px_#008cff85,-40px_0_100px_#e100ffbb]"
             >
               <span className="relative z-10">Coordenação</span>
             </button>
@@ -131,7 +131,7 @@ export default function PainelObra() {
           {access.mostra_administracao && (
             <button
               onClick={() => navigate("/administrador")}
-              className="relative isolate inline-flex items-center justify-center rounded-full bg-[#161a20] px-4 py-2 text-sm font-semibold text-[#f0f0f0] transition-shadow duration-200 after:content-[''] after:absolute after:h-[107%] after:w-[102%] after:rounded-full after:bg-gradient-to-br after:from-[#008cff] after:to-[#e100ff] after:-z-10 hover:z-0 hover:after:z-0 hover:shadow-[40px_0_100px_#008cff85,-40px_0_100px_#e100ffbb]"
+              className="cursor-pointer relative isolate inline-flex items-center justify-center rounded-full bg-[#161a20] px-4 py-2 text-sm font-semibold text-[#f0f0f0] transition-shadow duration-200 after:content-[''] after:absolute after:h-[107%] after:w-[102%] after:rounded-full after:bg-gradient-to-br after:from-[#008cff] after:to-[#e100ff] after:-z-10 hover:z-0 hover:after:z-0 hover:shadow-[40px_0_100px_#008cff85,-40px_0_100px_#e100ffbb]"
             >
               <span className="relative z-10">Administração</span>
             </button>

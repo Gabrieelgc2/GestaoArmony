@@ -1,14 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "../components/forms/Login";
-// import PainelPlanejador from "@/pages/Planejador/PainelPlanejador";
 import { AuthContextProvider } from "@/contexts/AuthContext";
 import PrivateRoute from "@/components/PrivateRoute";
-// import { PainelInspetor } from "@/pages/Inspetor/Painel/PainelInspetor";
-// import AgendaPlanejadorPage from "@/pages/Planejador/Calendario/AgendaPlanejador";
 import EsquecerSenha from "@/components/forms/EsquecerSenha";
 import { AdministracaoPage } from "@/pages/Administrador/Empresas/main";
 import PainelObra from "@/pages/PainelObra/PainelObra";
-import AdminAccessRoute from "@/components/AdminAccessRoute";
+import VipRoute from "@/components/VipRoute";
+import { CoordenadorPage } from "@/pages/Coordenador/main";
 
 export function AppRoutes() {
   return (
@@ -19,8 +17,9 @@ export function AppRoutes() {
           <Route path="/" element={<Login />} />
           <Route path="/esquecer" element={<EsquecerSenha />} />
           <Route element={<PrivateRoute />}>
-            <Route element={<AdminAccessRoute />}>
+            <Route element={<VipRoute />}>
               <Route path="/administrador" element={<AdministracaoPage />} />
+              <Route path="/coordenacao" element={<CoordenadorPage />} />
             </Route>
           </Route>
 

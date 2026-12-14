@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import type{ Usuario_Disponivel, AdminTab, Empresa_Usuario } from '../../../types/admin.types';
-import AdminHeader from './AdminHeader';
-import { AdminNavigation } from './AdminNavigation';
+import type { Usuario_Disponivel, Empresa_Usuario } from '../../../types/admin.types';
+import { VipHeader } from '@/components/VipHeader';
 import { EmpresasTable } from './EmpresasTable';
 import { ModalEditarEmpresa } from './ModalEditarEmpresa';
 import { ModalUsuario } from '../Usuarios/ModalUsuario';
@@ -12,11 +11,18 @@ import { useAuth } from '@/hooks/useAuth';
 import { associarUsuarioEmpresa, atualizarEmpresa, editarUsuario, removerUsuarioEmpresa, salvarNovoUsuario } from '../useDados';
 import type { EditarUsuarioInput, NovoUsuarioInput } from '../../../types/admin.types';
 import { useNavigate } from 'react-router-dom';
+import { TabNavigation, type NavTab } from '@/components/TabsCount';
+import { Building2, Users } from 'lucide-react';
+import { type AdminTab } from '../../../types/navTab';
 
 
 export const AdministracaoPage: React.FC = () => {
   const navigate = useNavigate();
   const hook = usePainelAdm();
+  const tabs: NavTab<AdminTab>[] = [
+    { id: 'empresas', label: 'Empresas', icon: Building2, count: hook.empresas.length },
+    { id: 'usuarios', label: 'Usuários', icon: Users, count: hook.usuarios.length },
+  ];
   const [activeTab, setActiveTab] = useState<AdminTab>('empresas');
   const [empresaEmEdicao, setEmpresaEmEdicao] = useState<Empresa_Usuario | null>(null);
   const [modalNovoUsuarioAberto, setModalNovoUsuarioAberto] = useState(false);
@@ -62,24 +68,22 @@ export const AdministracaoPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen animated text-slate-900 px-6 py-8 md:px-12 md:py-10 relative z-10">
-      <div className="max-w-7xl mx-auto">
-        {/* Cabeçalho Fixo */}
-        <AdminHeader/>
+    <div className="relative min-h-screen px-6 py-8 md:px-12 md:py-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-linear-to-b from-white via-white/90 to-transparent" />
+      <div className="relative z-10 max-w-7xl mx-auto">
+        <VipHeader headerTitle="Administração" userName="Administrador" />
 
-        {/* Barra de Abas Interativa */}
-        <AdminNavigation
+        <TabNavigation
           activeTab={activeTab}
           onTabChange={setActiveTab}
-          empresasCount={hook.empresas.length}
-          usuariosCount={hook.usuarios.length}
+          tabs={tabs}
           signOut={signOut}
           isLoggingOut={isLoggingOut}
         />
 
-        <button className="text-sm font-semibold text-blue-700 hover:underline mb-3"
-        onClick={() => navigate(-1)}>
-        ← Voltar ao portal
+        <button className="mb-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/90 px-3.5 py-2 text-sm font-semibold text-blue-700 shadow-sm backdrop-blur-sm"
+          onClick={() => navigate(-1)}>
+          ← Voltar ao portal
         </button>
 
         {hook.error && <p role="alert" className="mb-4 text-sm text-rose-700">{hook.error}</p>}
@@ -87,27 +91,26 @@ export const AdministracaoPage: React.FC = () => {
         {hook.loading ? (
           <p className="py-10 text-center text-sm text-slate-500">Carregando dados administrativos...</p>
         ) : (
-        /* Conteúdo Dinâmico por Aba */
-        <main>
-          {activeTab === 'empresas' && (
-            <EmpresasTable
-              empresas={hook.empresas}
-              onEditarEmpresa={(emp) => setEmpresaEmEdicao(emp)}
-            />
-          )}
+          <main>
+            {activeTab === 'empresas' && (
+              <EmpresasTable
+                empresas={hook.empresas}
+                onEditarEmpresa={(emp) => setEmpresaEmEdicao(emp)}
+              />
+            )}
 
-          {activeTab === 'usuarios' && (
-            <UsuariosTable
-              usuarios={hook.usuarios}
-              empresas={hook.empresasDisponiveis}
-              funcoes={hook.funcoes}
-              loading={hook.usersLoading}
-              onFiltersChange={hook.carregarUsuariosFiltrados}
-              onNovoUsuario={() => setModalNovoUsuarioAberto(true)}
-              onEditarUsuario={(user) => setUsuarioEmEdicao(user)}
-            />
-          )}
-        </main>
+            {activeTab === 'usuarios' && (
+              <UsuariosTable
+                usuarios={hook.usuarios}
+                empresas={hook.empresasDisponiveis}
+                funcoes={hook.funcoes}
+                loading={hook.usersLoading}
+                onFiltersChange={hook.carregarUsuariosFiltrados}
+                onNovoUsuario={() => setModalNovoUsuarioAberto(true)}
+                onEditarUsuario={(user) => setUsuarioEmEdicao(user)}
+              />
+            )}
+          </main>
         )}
 
         {/* Modal de Edição de Empresa */}

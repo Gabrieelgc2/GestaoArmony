@@ -12,7 +12,7 @@ export default function AdminAccessRoute() {
     let active = true;
     fetchMyAccess()
       .then((access) => {
-        if (active) setState(access?.mostra_administracao ? "allowed" : "denied");
+        if (active) setState(access?.mostra_administracao || access.mostra_coordenacao ? "allowed" : "denied");
       })
       .catch((cause: unknown) => {
         if (!active) return;

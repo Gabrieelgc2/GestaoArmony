@@ -1,6 +1,3 @@
-export type AdminTab = 'empresas' | 'usuarios'
-export type PerfilUsuario = 'master' | 'planejador' | 'engenheiro';
-
 export interface UsuarioEmpresaVinculo {
     criado_em: string;
     empresa_codigo_hetmo: number;
