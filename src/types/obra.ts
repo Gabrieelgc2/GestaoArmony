@@ -5,6 +5,7 @@ export interface MyAccess {
   funcao: string;
   master: boolean;
   mostra_administracao: boolean;
+  mostra_coordenacao: boolean;
   pode_decidir_pedidos: boolean;
   todas_empresas: boolean;
   n_empresas: number;
