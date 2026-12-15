@@ -2,14 +2,9 @@ import { Navigate, Outlet } from "react-router-dom";
 import {
   UserAuth,
 } from "@/contexts/AuthContext";
-import type { UserRole } from "@/utils/userRoles";
 
-interface PrivateRouteProps {
-  allowedRoles?: UserRole[];
-}
-
-export default function PrivateRoute({ allowedRoles }: PrivateRouteProps) {
-  const { session, profile, activeRole, loading } = UserAuth();
+export default function PrivateRoute() {
+  const { session, loading } = UserAuth();
 
   // 1. Enquanto carrega a sessão ou busca o profile no Supabase
   if (loading) {
@@ -25,17 +20,6 @@ export default function PrivateRoute({ allowedRoles }: PrivateRouteProps) {
     return <Navigate to="/" replace />;
   }
 
-  // 3. Checagem de Cargo: se a rota exige cargos específicos e o usuário não tem o cargo certo
-  if (allowedRoles && (!profile?.length || !activeRole || !profile.some(
-    (item) => item.perfil_codigo === activeRole
-  ))) {
-    return <Navigate to="/" replace />;
-  }
-
-  if (allowedRoles && activeRole && !allowedRoles.includes(activeRole)) {
-    return <Navigate to="/painel-obra" replace />;
-  }
-
-  // 4. Liberado: renderiza o painel filho
+  // 3. Liberado: renderiza o painel filho
   return <Outlet />;
 }

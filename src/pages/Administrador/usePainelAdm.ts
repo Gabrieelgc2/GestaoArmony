@@ -25,7 +25,9 @@ async function buscarDadosAdministrativos(filtros: FiltrosUsuario) {
     const empresasDisponiveis = await carregarEmpresasDisponiveis();
     const usuarios = await carregarUsuarios(filtros);
     const dadosEmpresas = await carregarDadosMaster();
-    return { funcoes, empresasDisponiveis, usuarios, empresas: dadosEmpresas.empresas };
+    return { funcoes, empresasDisponiveis, usuarios, empresas: dadosEmpresas.empresas
+        
+     };
 }
 
 export function usePainelAdm() {

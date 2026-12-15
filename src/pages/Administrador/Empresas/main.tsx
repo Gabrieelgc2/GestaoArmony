@@ -67,6 +67,14 @@ export const AdministracaoPage: React.FC = () => {
     await hook.carregarDados();
   };
 
+  if (hook.loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
   return (
     <div className="relative min-h-screen px-6 py-8 md:px-12 md:py-10">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-linear-to-b from-white via-white/90 to-transparent" />
@@ -88,30 +96,26 @@ export const AdministracaoPage: React.FC = () => {
 
         {hook.error && <p role="alert" className="mb-4 text-sm text-rose-700">{hook.error}</p>}
 
-        {hook.loading ? (
-          <p className="py-10 text-center text-sm text-slate-500">Carregando dados administrativos...</p>
-        ) : (
-          <main>
-            {activeTab === 'empresas' && (
-              <EmpresasTable
-                empresas={hook.empresas}
-                onEditarEmpresa={(emp) => setEmpresaEmEdicao(emp)}
-              />
-            )}
+        <main>
+          {activeTab === 'empresas' && (
+            <EmpresasTable
+              empresas={hook.empresas}
+              onEditarEmpresa={(emp) => setEmpresaEmEdicao(emp)}
+            />
+          )}
 
-            {activeTab === 'usuarios' && (
-              <UsuariosTable
-                usuarios={hook.usuarios}
-                empresas={hook.empresasDisponiveis}
-                funcoes={hook.funcoes}
-                loading={hook.usersLoading}
-                onFiltersChange={hook.carregarUsuariosFiltrados}
-                onNovoUsuario={() => setModalNovoUsuarioAberto(true)}
-                onEditarUsuario={(user) => setUsuarioEmEdicao(user)}
-              />
-            )}
-          </main>
-        )}
+          {activeTab === 'usuarios' && (
+            <UsuariosTable
+              usuarios={hook.usuarios}
+              empresas={hook.empresasDisponiveis}
+              funcoes={hook.funcoes}
+              loading={hook.usersLoading}
+              onFiltersChange={hook.carregarUsuariosFiltrados}
+              onNovoUsuario={() => setModalNovoUsuarioAberto(true)}
+              onEditarUsuario={(user) => setUsuarioEmEdicao(user)}
+            />
+          )}
+        </main>
 
         {/* Modal de Edição de Empresa */}
         {empresaEmEdicao && (
