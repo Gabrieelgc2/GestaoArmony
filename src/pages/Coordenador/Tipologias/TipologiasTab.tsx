@@ -21,12 +21,13 @@ export function TipologiasTab({ onNotify }: TipologiasTabProps) {
           tipologiaAtualNome={state.tipologiaAtual?.nome ?? 'Sem tipologia'}
           camposAtuais={state.camposRascunho}
           definicoesAtuais={state.definicoesAtuais}
-          camposPadrao={state.formPadrao?.campos ?? []}
-          definicoesPadrao={state.formPadrao?.definicoes ?? {}}
+          camposPadrao={state.formPadrao ?? []}
+          definicoesPadrao={{}}
           tipologias={state.tipologias}
           camposCatalogo={state.camposCatalogo}
           onNotify={onNotify}
         />
+
       </div>
     </TipologiasProvider>
   );
