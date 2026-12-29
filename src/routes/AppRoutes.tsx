@@ -3,8 +3,8 @@ import Login from "../components/forms/Login";
 import { AuthContextProvider } from "@/contexts/AuthContext";
 import PrivateRoute from "@/components/PrivateRoute";
 import EsquecerSenha from "@/components/forms/EsquecerSenha";
-import { AdministracaoPage } from "@/pages/Administrador/Empresas/main";
-import PainelObra from "@/pages/PainelObra/PainelObra";
+import { AdministracaoPage } from "@/pages/Administrador/main";
+import { PainelObra } from "@/pages/PainelObra/main";
 import VipRoute from "@/components/VipRoute";
 import { CoordenadorPage } from "@/pages/Coordenador/main";
 

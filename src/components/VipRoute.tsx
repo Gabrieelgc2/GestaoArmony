@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
-import { fetchMyAccess } from "@/utils/obra/obraRpc";
+import { fetchMyAccess } from "@/pages/PainelObra/ObraRpc";
 
 type State = "loading" | "allowed" | "denied" | "error";
 

@@ -7,7 +7,7 @@ export function PermissionCheck({
   label: string;
   checked: boolean;
   onChange: (value: boolean) => void;
-  disabled: boolean;
+  disabled?: boolean;
 }) {
   return (
     <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700">

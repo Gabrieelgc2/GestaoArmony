@@ -1,155 +1,159 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { AccessStage } from "@/types/obra";
+import { getErrorMessage } from "@/utils/obra/obra";
 import {
   fetchInstruction,
   fetchWorkHeader,
   fetchWorkHistory,
   fetchWorkItems,
   fetchWorkStages,
-} from "../../../utils/obra/obraRpc";
-import type {
-  AccessStage,
-  HistoryRow,
-  InstructionDetail,
-  WorkHeader,
-  WorkItemRow,
-  WorkStage,
-} from "../../../types/obra";
-import { getErrorMessage } from "@/utils/obra/obra";
+} from "../ObraRpc";
 import { WorkHeaderCard } from "./WorkHeaderCard";
 import { WorkHistorySection } from "./WorkHistorySection";
 import { WorkItemsSection } from "./WorkItemsSection";
 import { WorkStagesSection } from "./WorkStagesSection";
 import { WorkStageDetail } from "./WorkStageDetail";
-import { WorkTabs, type WorkTab } from "./WorkTabs";
+import { WorkTabs } from "./WorkTabs";
+import { useWorkMain } from "./useWorkMain";
 
-type Props = {
+interface WorkMainProps {
   workId: number;
   accessStages: AccessStage[];
   onBack: () => void;
   onError: (message: string) => void;
-  onChanged: () => void;
-};
+}
 
-export default function WorkMain({ workId, accessStages, onBack, onError, onChanged }: Props) {
-  const [header, setHeader] = useState<WorkHeader | null>(null);
-  const [stages, setStages] = useState<WorkStage[]>([]);
-  const [items, setItems] = useState<WorkItemRow[]>([]);
-  const [history, setHistory] = useState<HistoryRow[]>([]);
-  const [instruction, setInstruction] = useState<InstructionDetail | null>(null);
-  const [tab, setTab] = useState<WorkTab>("etapas");
-  const [selectedStageCode, setSelectedStageCode] = useState<string | null>(null);
-  const [historyStage, setHistoryStage] = useState("");
-  const [loading, setLoading] = useState(true);
+export function WorkMain({
+  workId,
+  accessStages,
+  onBack,
+  onError,
+}: WorkMainProps) {
+  const {
+    tab,
+    selectedStageCode,
+    historyStage,
+    setHistoryStage,
+    changeTab,
+    selectStage,
+    backToStages,
+    instructionAccess,
+  } = useWorkMain(accessStages);
 
-  const loadHeader = useCallback(async () => {
-    const [workHeader, workStages] = await Promise.all([
-      fetchWorkHeader(workId),
-      fetchWorkStages(workId),
-    ]);
-    setHeader(workHeader);
-    setStages(workStages);
-  }, [workId]);
+  const headerQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "header"],
+    queryFn: () => fetchWorkHeader(workId),
+  });
 
-  const loadInstruction = useCallback(async () => {
-    setInstruction(await fetchInstruction(workId));
-  }, [workId]);
+  const stagesQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "stages"],
+    queryFn: () => fetchWorkStages(workId),
+  });
 
-  const loadHistory = useCallback(async () => {
-    setHistory(await fetchWorkHistory(workId, historyStage || null));
-  }, [historyStage, workId]);
+  const instructionQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "instruction"],
+    queryFn: () => fetchInstruction(workId),
+  });
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([fetchWorkHeader(workId), fetchWorkStages(workId), fetchInstruction(workId)])
-      .then(([workHeader, workStages, workInstruction]) => {
-        if (!active) return;
-        setHeader(workHeader);
-        setStages(workStages);
-        setInstruction(workInstruction);
-      })
-      .catch((error: unknown) => {
-        if (active) onError(getErrorMessage(error));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [workId, onError]);
+  const itemsQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "items"],
+    queryFn: () => fetchWorkItems(workId),
+    enabled: tab === "itens",
+  });
 
-  useEffect(() => {
-    if (tab === "itens") {
-      fetchWorkItems(workId)
-        .then(setItems)
-        .catch((error: unknown) => onError(getErrorMessage(error)));
-    }
-    if (tab === "historico") {
-      fetchWorkHistory(workId, historyStage || null)
-        .then(setHistory)
-        .catch((error: unknown) => onError(getErrorMessage(error)));
-    }
-  }, [historyStage, onError, tab, workId]);
+  const historyQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "history", historyStage],
+    queryFn: () => fetchWorkHistory(workId, historyStage || null),
+    enabled: tab === "historico",
+  });
 
-  const refresh = useCallback(async () => {
-    try {
-      await Promise.all([loadHeader(), loadInstruction()]);
-      if (tab === "historico") await loadHistory();
-      onChanged();
-    } catch (error) {
-      onError(getErrorMessage(error));
-    }
-  }, [loadHeader, loadHistory, loadInstruction, onChanged, onError, tab]);
+  const loading =
+    headerQuery.isLoading || stagesQuery.isLoading || instructionQuery.isLoading;
+  const queryError =
+    headerQuery.error ||
+    stagesQuery.error ||
+    instructionQuery.error ||
+    (tab === "itens" ? itemsQuery.error : null) ||
+    (tab === "historico" ? historyQuery.error : null);
 
   if (loading) {
-    return <p className="p-8 text-center text-sm text-slate-500">Carregando dados da obra...</p>;
+    return (
+      <p className="p-8 text-center text-sm text-slate-500">
+        Carregando dados da obra...
+      </p>
+    );
   }
-  
+
+  const header = headerQuery.data;
+  const stages = stagesQuery.data ?? [];
+  const instruction = instructionQuery.data ?? null;
+  const items = itemsQuery.data ?? [];
+  const history = historyQuery.data ?? [];
+
   if (!header) {
     return (
       <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
+        {queryError && (
+          <p role="alert" className="mb-2 text-sm text-rose-700">
+            {getErrorMessage(queryError)}
+          </p>
+        )}
         <p>Esta obra não está disponível para o seu acesso.</p>
-        <button className="mt-3 font-semibold underline" onClick={onBack}>Voltar às obras</button>
+        <button
+          type="button"
+          className="mt-3 font-semibold underline"
+          onClick={onBack}
+        >
+          Voltar às obras
+        </button>
       </section>
     );
   }
 
-  const instructionAccess = accessStages.find((stage) => stage.codigo === "INSTRUCAO");
-  const selectedStage = stages.find((stage) => stage.etapa_codigo === selectedStageCode) ?? null;
-
-  function changeTab(nextTab: WorkTab) {
-    setTab(nextTab);
-    setSelectedStageCode(null);
-  }
+  const selectedStage =
+    stages.find((stage) => stage.etapa_codigo === selectedStageCode) ?? null;
 
   return (
     <div className="space-y-4">
-      <button className="text-sm font-semibold text-blue-700 hover:underline" onClick={onBack}>
+      <button
+        type="button"
+        className="text-sm font-semibold text-blue-700 hover:underline"
+        onClick={onBack}
+      >
         ← Voltar às obras
       </button>
+
+      {queryError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+        >
+          {getErrorMessage(queryError)}
+        </p>
+      )}
 
       <WorkHeaderCard header={header} stages={stages} />
       <WorkTabs activeTab={tab} onChange={changeTab} />
 
-      {tab === "etapas" && (
-        selectedStage ? (
+      {tab === "etapas" &&
+        (selectedStage ? (
           <WorkStageDetail
             workId={workId}
             stage={selectedStage}
             instruction={instruction}
-            canActOnInstruction={Boolean(instructionAccess?.pode_agir && instruction?.pode_agir)}
-            onBack={() => setSelectedStageCode(null)}
-            onRefresh={refresh}
+            canActOnInstruction={Boolean(
+              instructionAccess?.pode_agir && instruction?.pode_agir,
+            )}
+            onBack={backToStages}
             onError={onError}
           />
         ) : (
           <WorkStagesSection
             instruction={instruction}
             stages={stages}
-            onViewDetail={(stage) => setSelectedStageCode(stage.etapa_codigo)}
+            onViewDetail={selectStage}
           />
-        )
-      )}
+        ))}
       {tab === "itens" && <WorkItemsSection items={items} />}
       {tab === "historico" && (
         <WorkHistorySection
@@ -162,3 +166,5 @@ export default function WorkMain({ workId, accessStages, onBack, onError, onChan
     </div>
   );
 }
+
+export default WorkMain;

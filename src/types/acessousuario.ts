@@ -1,24 +1,21 @@
 import type { EmpresaDisponivel, EtapaDisponivel, funcoes_disponiveis } from "./admin.types";
 
-export type AcessoUsuarioFieldsProps = {
+export interface AcessoUsuarioState {
+  funcao: string;
+  master: boolean;
+  acessoAdmin: boolean;
+  decidePedidos: boolean;
+  coord: boolean;
+  empresasSelecionadas: number[];
+  etapasCompleto: string[];
+  etapasConsulta: string[];
+}
+
+export interface AcessoUsuarioFieldsProps {
   funcoes: funcoes_disponiveis[];
   etapas: EtapaDisponivel[];
   empresas: EmpresaDisponivel[];
-  funcao: string;
-  setFuncao: (value: string) => void;
-  master: boolean;
-  setMaster: (value: boolean) => void;
-  acessoAdmin: boolean;
-  setAcessoAdmin: (value: boolean) => void;
-  decidePedidos: boolean;
-  setDecidePedidos: (value: boolean) => void;
-  coord: boolean;
-  setCoord: (value: boolean) => void;
-  empresasSelecionadas: number[];
-  setEmpresasSelecionadas: (value: number[]) => void;
-  etapasCompleto: string[];
-  etapasConsulta: string[];
-  setEtapasCompleto: (value: string[]) => void;
-  setEtapasConsulta: (value: string[]) => void;
-  disabled: boolean;
-};
+  acesso: AcessoUsuarioState;
+  onChange: (atualizacao: Partial<AcessoUsuarioState>) => void;
+  disabled?: boolean;
+}

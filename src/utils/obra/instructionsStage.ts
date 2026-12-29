@@ -7,7 +7,7 @@ import {
   rescheduleVisit,
   scheduleVisit,
   setVisitParticipants,
-} from "./obraRpc";
+} from "@/pages/PainelObra/ObraRpc";
 
 type Perform = (
   action: () => Promise<unknown>,

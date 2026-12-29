@@ -1,3 +1,17 @@
+export const FILTROS_USUARIOS_INICIAIS = {
+  busca: null,
+  funcao: null,
+  empresa: null,
+  ativo: null,
+};
+
+export type FiltrosUsuario = {
+  busca: string | null;
+  funcao: string | null;
+  empresa: number | null;
+  ativo: boolean | null;
+};
+
 export interface UsuarioEmpresaVinculo {
     criado_em: string;
     empresa_codigo_hetmo: number;
@@ -96,22 +110,21 @@ export interface NovoUsuarioInput {
 }
 
 export interface EditarUsuarioInput {
-    id: string;
-    nome: string;
-    telefone: string | null;
-    email: string;
-    ativo: boolean;
-    funcao: string;
-    master: boolean;
-    acesso_admin: boolean;
-    decide_pedidos: boolean;
-    coord: boolean | null;
-    etapas_completo: string[];
-    etapas_consulta: string[];
-    empresas: number[];
+  id: string;
+  nome: string;
+  coord: boolean | null;
+  email: string;
+  telefone: string | null;
+  ativo: boolean;
+  funcao: string;
+  master: boolean;
+  acesso_admin: boolean;
+  decide_pedidos: boolean;
+  etapas_completo: string[];
+  etapas_consulta: string[];
+  empresas: number[];
 }
 
 export type ResultadoSalvarUsuario = 'criado' | 'atualizado';
 export type ResultadoEditarUsuario = 'atualizado';
-
 export const PAGE_SIZE = 10

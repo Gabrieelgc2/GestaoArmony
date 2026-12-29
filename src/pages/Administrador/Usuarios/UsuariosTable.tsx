@@ -1,35 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search, Plus, Pencil } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import {
   PAGE_SIZE,
-  type EmpresaDisponivel,
   type Usuario_Disponivel,
-  type funcoes_disponiveis,
 } from '../../../types/admin.types';
+import {
+  carregarEmpresas,
+  carregarFuncoesDisponiveis,
+  carregarUsuarios,
+} from '../AdmRpc';
+import { type FiltrosUsuario } from '../../../types/admin.types';
+import { FILTROS_USUARIOS_INICIAIS } from '../../../types/admin.types';
+import { getErrorMessage } from '@/utils/obra/obra';
 import { StatusBadge } from '../StatusBadge';
 import { Pagination } from '../Pagination';
 
 interface UsuariosTableProps {
-  usuarios: Usuario_Disponivel[];
-  empresas: EmpresaDisponivel[];
-  funcoes: funcoes_disponiveis[];
-  loading: boolean;
-  onFiltersChange: (filters: {
-    busca: string | null;
-    funcao: string | null;
-    empresa: number | null;
-    ativo: boolean | null;
-  }) => void;
   onNovoUsuario?: () => void;
   onEditarUsuario?: (usuario: Usuario_Disponivel) => void;
 }
 
 export const UsuariosTable: React.FC<UsuariosTableProps> = ({
-  usuarios,
-  empresas,
-  funcoes,
-  loading,
-  onFiltersChange,
   onNovoUsuario,
   onEditarUsuario,
 }) => {
@@ -38,16 +30,12 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
   const [funcaoFilter, setFuncaoFilter] = useState('');
   const [empresaFilter, setEmpresaFilter] = useState('');
   const [situacaoFilter, setSituacaoFilter] = useState('');
-  const mounted = useRef(false);
+
+  const [filtros, setFiltros] = useState<FiltrosUsuario>(FILTROS_USUARIOS_INICIAIS);
 
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-
     const timer = window.setTimeout(() => {
-      onFiltersChange({
+      setFiltros({
         busca: searchTerm.trim() || null,
         funcao: funcaoFilter || null,
         empresa: empresaFilter ? Number(empresaFilter) : null,
@@ -55,8 +43,31 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
       });
       setCurrentPage(1);
     }, 250);
+
     return () => window.clearTimeout(timer);
-  }, [empresaFilter, funcaoFilter, onFiltersChange, searchTerm, situacaoFilter]);
+  }, [searchTerm, funcaoFilter, empresaFilter, situacaoFilter]);
+
+  const empresasQuery = useQuery({
+    queryKey: ['admin', 'empresas'],
+    queryFn: carregarEmpresas,
+  });
+
+  const funcoesQuery = useQuery({
+    queryKey: ['admin', 'funcoes'],
+    queryFn: carregarFuncoesDisponiveis,
+  });
+
+  const usuariosQuery = useQuery({
+    queryKey: ['admin', 'usuarios', filtros],
+    queryFn: () => carregarUsuarios(filtros),
+  });
+
+  const empresas = empresasQuery.data ?? [];
+  const funcoes = funcoesQuery.data ?? [];
+  const usuarios = usuariosQuery.data ?? [];
+  const isInitialLoading = usuariosQuery.isLoading;
+  const isUpdating = usuariosQuery.isFetching;
+  const erro = usuariosQuery.error || empresasQuery.error || funcoesQuery.error;
 
   const startIndex = (currentPage - 1) * PAGE_SIZE;
   const pageItems = usuarios.slice(startIndex, startIndex + PAGE_SIZE);
@@ -83,7 +94,9 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
           >
             <option value="">Todas as funções</option>
             {funcoes.map((funcao) => (
-              <option key={funcao.codigo} value={funcao.codigo}>{funcao.nome}</option>
+              <option key={funcao.codigo} value={funcao.codigo}>
+                {funcao.nome}
+              </option>
             ))}
           </select>
           <select
@@ -94,7 +107,9 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
           >
             <option value="">Todas as empresas</option>
             {empresas.map((empresa) => (
-              <option key={empresa.codigo_hetmo} value={empresa.codigo_hetmo}>{empresa.nome}</option>
+              <option key={empresa.codigo_hetmo} value={empresa.codigo_hetmo}>
+                {empresa.nome}
+              </option>
             ))}
           </select>
           <select
@@ -109,6 +124,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
           </select>
         </div>
         <button
+          type="button"
           onClick={onNovoUsuario}
           className="flex items-center gap-2 px-5 py-2.5 bg-[#0052cc] hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 shrink-0"
         >
@@ -116,6 +132,12 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
           <span>Cadastrar Novo Usuário</span>
         </button>
       </div>
+
+      {erro && (
+        <p role="alert" className="mx-6 mt-4 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
+          {getErrorMessage(erro)}
+        </p>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -157,9 +179,9 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
                 </td>
                 <td className="py-4 px-6 text-slate-700">
                   <div className="flex flex-wrap gap-1">
-                  <span>{user.etapas_completo.length} completo</span>
-                  <span>-</span>
-                  <span>{user.etapas_consulta.length} consulta</span>
+                    <span>{user.etapas_completo.length} completo</span>
+                    <span>-</span>
+                    <span>{user.etapas_consulta.length} consulta</span>
                   </div>
                 </td>
                 <td className="py-4 px-6">
@@ -167,6 +189,7 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
                 </td>
                 <td className="py-4 px-6 text-right">
                   <button
+                    type="button"
                     onClick={() => onEditarUsuario?.(user)}
                     aria-label={`Editar ${user.nome}`}
                     className="p-2 text-slate-400 hover:text-[#0052cc] hover:bg-blue-50 rounded-lg transition-colors"
@@ -177,16 +200,18 @@ export const UsuariosTable: React.FC<UsuariosTableProps> = ({
               </tr>
             ))}
             {!pageItems.length && (
-              <tr><td colSpan={7} className="px-6 py-8 text-center text-sm text-slate-500">
-                {loading ? 'Carregando usuários...' : 'Nenhum usuário encontrado.'}
-              </td></tr>
+              <tr>
+                <td colSpan={7} className="px-6 py-8 text-center text-sm text-slate-500">
+                  {isInitialLoading ? 'Carregando usuários...' : 'Nenhum usuário encontrado.'}
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
       </div>
 
       <div className="flex items-center justify-between px-6 py-2 text-xs text-slate-500">
-        <span>{loading ? 'Atualizando lista...' : `${usuarios.length} usuários encontrados`}</span>
+        <span>{isUpdating ? 'Atualizando lista...' : `${usuarios.length} usuários encontrados`}</span>
       </div>
       <Pagination
         currentPage={currentPage}
