@@ -100,9 +100,12 @@ export function publicarTipologiaMedicao(id: number): Promise<number> {
   return rpcValue<number>('publicar_tipologia_medicao', { p_id: id });
 }
 
-export function carregarFormularioPadraoMedicao(): Promise<FormularioTipologia> {
-  return rpcObject<FormularioTipologia>('formulario_padrao_medicao');
+export async function carregarFormularioPadraoMedicao(): Promise<CampoFormulario[]> {
+  const { data, error } = await supabase.rpc('formulario_padrao_medicao');
+  if (error) throw error;
+  return (data ?? []) as CampoFormulario[];
 }
+
 
 /* ---- Obras e associação de tipologias ---- */
 

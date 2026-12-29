@@ -12,7 +12,7 @@ import { salvarCampoMedicao } from '../../CoordenadorRpc';
 import {
   getFontesDisponiveisCondicao,
   isCampoDeFabrica,
-  resolverFonteCondicao,
+  resolverCondicao,
   slugifyCodigo,
 } from '../../condicoes';
 
@@ -26,7 +26,7 @@ interface UseModalCampoOptions {
 const CODIGO_REGEX = /^[a-z][a-z0-9_]*$/;
 
 function criarCondicaoPadrao(codigo: string, todosCampos: CampoMedicao[]): CondicaoCampo {
-  const fonte = resolverFonteCondicao(codigo, todosCampos);
+  const fonte = resolverCondicao(codigo, todosCampos);
   const valorInicial = fonte?.tipo === 'num' ? '2' : (fonte?.opcoes[0] ?? 'Sim');
 
   return { c: codigo, op: '=', v: valorInicial };

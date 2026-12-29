@@ -1,8 +1,8 @@
 import { CelularPreview } from './CelularPreview/CelularPreview';
 import { TipologiasProvider } from './context/TipologiasProvider';
-import { EditorTipologia } from './editor/EditorTipologia';
-import { useTipologiasTab } from './hooks/useTipologiasTab';
-import { ListaTipologias } from './lista/ListaTipologias';
+import { EditorTipologia } from './Editor/EditorTipologia';
+import { useTipologiasTab } from './tipologias/useTipologiasTab';
+import { ListaTipologias } from './Lista/ListaTipologias';
 
 interface TipologiasTabProps {
   onNotify?: (message: string) => void;

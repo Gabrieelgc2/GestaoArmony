@@ -5,7 +5,7 @@ import type {
   CondicaoCampo,
   CondicaoOperador,
 } from '@/types/coordenador.types';
-import { resolverFonteCondicao } from '../../condicoes';
+import { resolverCondicao } from '../../condicoes/index';
 
 interface FonteCondicao {
   codigo: string;
@@ -32,7 +32,7 @@ export function EditorCondicao({
   onChange,
   onRemove,
 }: EditorCondicaoProps) {
-  const fonte = resolverFonteCondicao(condicao.c, todosCampos);
+  const fonte = resolverCondicao(condicao.c, todosCampos);
   const isNumerico = fonte?.tipo === 'num';
 
   return (

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { useTipologiasTab } from '../hooks/useTipologiasTab';
+import { useTipologiasTab } from '../tipologias/useTipologiasTab';
 
 export type TipologiasState = ReturnType<typeof useTipologiasTab>;
 
