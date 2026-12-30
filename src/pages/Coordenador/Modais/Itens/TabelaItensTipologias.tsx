@@ -6,7 +6,6 @@ import type {
 interface TabelaItensTipologiasProps {
   itens: ItemCoordenacao[];
   tipologias: TipologiaMedicao[];
-  sugestoesPorLinha: Map<number, TipologiaMedicao | null>;
   selecionadas: number[];
   itensDestravados: ItemCoordenacao[];
   todosDestravadosSelecionados: boolean;
@@ -14,13 +13,12 @@ interface TabelaItensTipologiasProps {
   loading: boolean;
   onToggleTodos: () => void;
   onToggleItem: (linha: number) => void;
-  onAssociarItem: (linha: number, tipologiaId: number | null) => void;
+  onAssociarItem: (linha: number, tipologiaId: string | null) => void;
 }
 
 export function TabelaItensTipologias({
   itens,
   tipologias,
-  sugestoesPorLinha,
   selecionadas,
   itensDestravados,
   todosDestravadosSelecionados,
@@ -48,14 +46,12 @@ export function TabelaItensTipologias({
             <th className="py-3 px-3">Item</th>
             <th className="py-3 px-3">Descrição (Hetmo)</th>
             <th className="py-3 px-3 text-center">UDS</th>
-            <th className="py-3 px-3">Sugestão</th>
             <th className="py-3 px-3 min-w-52">Tipologia</th>
             <th className="py-3 px-3">Situação</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {itens.map((item) => {
-            const sugestao = sugestoesPorLinha.get(item.hetmo_linha);
             const selecionado = selecionadas.includes(item.hetmo_linha);
             const itemLabel = item.posicao || `#${item.ordem}`;
 
@@ -90,15 +86,6 @@ export function TabelaItensTipologias({
                   {item.quantidade}
                 </td>
                 <td className="py-3 px-3">
-                  {sugestao ? (
-                    <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 whitespace-nowrap">
-                      {sugestao.nome}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-slate-400">sem sugestão</span>
-                  )}
-                </td>
-                <td className="py-3 px-3">
                   {item.travada ? (
                     <div className="flex flex-wrap items-center gap-1.5">
                       <b className="text-xs text-slate-900">{item.tipologia_nome || '—'}</b>
@@ -115,7 +102,7 @@ export function TabelaItensTipologias({
                         onChange={(event) =>
                           onAssociarItem(
                             item.hetmo_linha,
-                            event.target.value ? Number(event.target.value) : null,
+                            event.target.value || null,
                           )
                         }
                         className="h-8 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#0052cc]"

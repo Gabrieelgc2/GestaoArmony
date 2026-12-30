@@ -14,7 +14,6 @@ interface CelularPreviewProps {
   camposAtuais: CampoFormulario[];
   definicoesAtuais: Record<string, DefinicaoCampoFormulario>;
   camposPadrao: CampoFormulario[];
-  definicoesPadrao: Record<string, DefinicaoCampoFormulario>;
   tipologias: TipologiaMedicao[];
   camposCatalogo: CampoMedicao[];
   onNotify?: (message: string) => void;
@@ -25,7 +24,6 @@ export function CelularPreview({
   camposAtuais,
   definicoesAtuais,
   camposPadrao,
-  definicoesPadrao,
   tipologias,
   camposCatalogo,
   onNotify,
@@ -38,7 +36,7 @@ export function CelularPreview({
   const [fotos, setFotos] = useState(0);
 
   const camposExibidos = camposAtuais.length > 0 ? camposAtuais : camposPadrao;
-  const defsExibidas = camposAtuais.length > 0 ? definicoesAtuais : definicoesPadrao;
+  const defsExibidas = camposAtuais.length > 0 ? definicoesAtuais : {};
 
   const ctx: SimulacaoContext = { folhas, temVidro, respostas };
 

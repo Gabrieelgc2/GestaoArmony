@@ -36,8 +36,8 @@ export function useTipologiasTab({ onNotify }: UseTipologiasTabParams) {
   const [erroLocal, setErroLocal] = useState<string | null>(null);
 
   const tipologiasQuery = useQuery({
-    queryKey: ['coordenador', 'tipologias', mostrarInativas],
-    queryFn: () => carregarTipologiasMedicao(mostrarInativas),
+    queryKey: ['coordenador', 'tipologias'],
+    queryFn: () => carregarTipologiasMedicao(true),
   });
 
   const camposCatalogoQuery = useQuery({
@@ -48,9 +48,14 @@ export function useTipologiasTab({ onNotify }: UseTipologiasTabParams) {
   const padraoQuery = useQuery({
     queryKey: ['coordenador', 'formulario-padrao'],
     queryFn: carregarFormularioPadraoMedicao,
+    staleTime: Infinity,
   });
 
-  const tipologias = tipologiasQuery.data ?? [];
+  const todasTipologias = tipologiasQuery.data ?? [];
+  const tipologias = mostrarInativas
+    ? todasTipologias
+    : todasTipologias.filter((tip) => tip.ativa);
+
   const camposCatalogo = camposCatalogoQuery.data ?? [];
   const formPadrao = padraoQuery.data;
 
@@ -137,14 +142,14 @@ export function useTipologiasTab({ onNotify }: UseTipologiasTabParams) {
     atualizarCampos(corrigirDependenciaNaLista(camposRascunho, indiceAtual, depCodigo));
   };
 
-const iniciarComPadrao = () => {
-  if (!formPadrao?.length) {
-    setErroLocal('Formulário padrão ainda não carregado.');
-    return;
-  }
-  atualizarCampos(formPadrao.map((campo) => ({ ...campo })));
-  onNotify?.('Formulário iniciado com o padrão. Acrescente as perguntas e publique.');
-};
+  const iniciarComPadrao = () => {
+    if (!formPadrao?.length) {
+      setErroLocal('Formulário padrão ainda não carregado.');
+      return;
+    }
+    atualizarCampos(formPadrao.map((campo) => ({ ...campo })));
+    onNotify?.('Formulário iniciado com o padrão. Acrescente as perguntas e publique.');
+  };
 
   const handleCriarNova = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -219,7 +224,7 @@ const iniciarComPadrao = () => {
     camposLivres: camposCatalogo.filter(
       (campo) => campo.ativo && !camposRascunho.some((item) => item.c === campo.codigo),
     ),
-    outrasTipologias: tipologias.filter((tip) => tip.id !== idEfetivo && tip.n_campos > 0),
+    outrasTipologias: todasTipologias.filter((tip) => tip.id !== idEfetivo && tip.n_campos > 0),
     definicoesAtuais: formularioQuery.data?.definicoes ?? {},
     erroExibido: erroLocal || (erroConsulta ? getErrorMessage(erroConsulta) : null),
     podePublicar:

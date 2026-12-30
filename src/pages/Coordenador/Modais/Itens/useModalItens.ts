@@ -3,11 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ObraCoordenacao } from '@/types/coordenador.types';
 import { getErrorMessage } from '@/utils/obra/obra';
 import {
+  aplicarSugestoesMedicao,
   associarTipologiaMedicao,
   carregarItensCoordenacao,
   carregarTipologiasMedicao,
 } from '../../CoordenadorRpc';
-import { sugerirTipologiaParaItem } from '../../condicoes';
 
 interface UseModalItensParams {
   obra: ObraCoordenacao;
@@ -16,7 +16,7 @@ interface UseModalItensParams {
 
 interface AssociarVariaveis {
   linhas: number[];
-  tipologiaId: number | null;
+  tipologiaId: string | null;
 }
 
 export function useModalItens({ obra, onNotify }: UseModalItensParams) {
@@ -44,14 +44,6 @@ export function useModalItens({ obra, onNotify }: UseModalItensParams) {
     () => tipologiasQuery.data ?? [],
     [tipologiasQuery.data],
   );
-
-  const sugestoesPorLinha = useMemo(() => {
-    const map = new Map<number, ReturnType<typeof sugerirTipologiaParaItem>>();
-    for (const item of itens) {
-      map.set(item.hetmo_linha, sugerirTipologiaParaItem(item, tipologias));
-    }
-    return map;
-  }, [itens, tipologias]);
 
   const invalidarTudo = async () => {
     await queryClient.invalidateQueries({
@@ -88,36 +80,14 @@ export function useModalItens({ obra, onNotify }: UseModalItensParams) {
   });
 
   const aceitarSugestoesMutation = useMutation({
-    mutationFn: async () => {
-      const grupos = new Map<number, number[]>();
-      for (const item of itens) {
-        if (item.travada || item.tipologia_id !== null) continue;
-        const sugestao = sugestoesPorLinha.get(item.hetmo_linha);
-        if (!sugestao) continue;
-        const atual = grupos.get(sugestao.id) ?? [];
-        atual.push(item.hetmo_linha);
-        grupos.set(sugestao.id, atual);
-      }
-      if (!grupos.size) return 0;
-
-      let total = 0;
-      for (const [tipologiaId, linhas] of grupos.entries()) {
-        const count = await associarTipologiaMedicao(
-          obra.obra_hetmo,
-          linhas,
-          tipologiaId,
-        );
-        total += typeof count === 'number' ? count : linhas.length;
-      }
-      return total;
-    },
+    mutationFn: () => aplicarSugestoesMedicao(obra.obra_hetmo),
     onSuccess: async (total) => {
       setErroLocal(null);
       setSelecionadas([]);
       await invalidarTudo();
       onNotify?.(
         total > 0
-          ? `${total} sugestão(ões) aceita(s). Itens sem sugestão continuam para você ou o medidor.`
+          ? `${total} ${total === 1 ? 'item associado' : 'itens associados'} pelas sugestões. Itens sem sugestão continuam para você ou o medidor.`
           : 'Nenhuma sugestão pendente para aplicar.',
       );
     },
@@ -132,8 +102,7 @@ export function useModalItens({ obra, onNotify }: UseModalItensParams) {
   const elegiveisSugestao = itens.filter(
     (item) =>
       !item.travada &&
-      item.tipologia_id === null &&
-      sugestoesPorLinha.get(item.hetmo_linha),
+      item.tipologia_id === null
   ).length;
   const itensDestravados = itens.filter((item) => !item.travada);
   const todosDestravadosSelecionados =
@@ -163,14 +132,14 @@ export function useModalItens({ obra, onNotify }: UseModalItensParams) {
       setErroLocal('Marque pelo menos um item para associar.');
       return;
     }
-    const tipologiaId = tipologiaLote ? Number(tipologiaLote) : null;
+    const tipologiaId = tipologiaLote || null;
     associarMutation.mutate(
       { linhas: selecionadas, tipologiaId },
       { onSuccess: () => setSelecionadas([]) },
     );
   };
 
-  const associarItem = (linha: number, tipologiaId: number | null) => {
+  const associarItem = (linha: number, tipologiaId: string | null) => {
     associarMutation.mutate({ linhas: [linha], tipologiaId });
   };
 
@@ -189,7 +158,6 @@ export function useModalItens({ obra, onNotify }: UseModalItensParams) {
     numeroLabel,
     itens,
     tipologias,
-    sugestoesPorLinha,
     semTipologia,
     elegiveisSugestao,
     itensDestravados,

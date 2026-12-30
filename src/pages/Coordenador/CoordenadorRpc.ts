@@ -130,11 +130,17 @@ export function carregarItensCoordenacao(obra: number): Promise<ItemCoordenacao[
 export function associarTipologiaMedicao(
   obra: number,
   linhas: number[],
-  tipologiaId: number | null,
+  tipologiaId: string | null,
 ): Promise<number> {
   return rpcValue<number>('associar_tipologia_medicao', {
     p_obra: obra,
     p_linhas: linhas,
     p_tipologia: tipologiaId,
+  });
+}
+
+export function aplicarSugestoesMedicao(obra: number): Promise<number> {
+  return rpcValue<number>('aplicar_sugestoes_medicao', {
+    p_obra: obra,
   });
 }

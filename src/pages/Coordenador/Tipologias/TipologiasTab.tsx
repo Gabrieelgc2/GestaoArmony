@@ -22,7 +22,6 @@ export function TipologiasTab({ onNotify }: TipologiasTabProps) {
           camposAtuais={state.camposRascunho}
           definicoesAtuais={state.definicoesAtuais}
           camposPadrao={state.formPadrao ?? []}
-          definicoesPadrao={{}}
           tipologias={state.tipologias}
           camposCatalogo={state.camposCatalogo}
           onNotify={onNotify}

@@ -68,7 +68,10 @@ export function ControlesItensTipologias({
         <button
           type="button"
           onClick={onAplicarLote}
-          disabled={ocupada || selecionadas.length === 0}
+          disabled={
+            ocupada ||
+            selecionadas.length === 0
+          }
           className="rounded-full bg-[#0052cc] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-45 transition-colors"
         >
           Associar aos marcados

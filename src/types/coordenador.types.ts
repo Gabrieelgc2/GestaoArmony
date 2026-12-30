@@ -70,7 +70,7 @@ export interface SalvarCampoInput {
 }
 
 export interface TipologiaMedicao {
-  id: number;
+  id: string;
   codigo: string;
   nome: string;
   ativa: boolean;
@@ -141,7 +141,7 @@ export interface ItemCoordenacao {
   quantidade: number;
   folhas: number | null;
   tem_vidro: boolean | null;
-  tipologia_id: number | null;
+  tipologia_id: string | null;
   tipologia_nome: string | null;
   origem: 'COORDENACAO' | 'MEDIDOR' | null;
   travada: boolean;

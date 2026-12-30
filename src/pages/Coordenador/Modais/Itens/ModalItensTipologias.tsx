@@ -58,7 +58,6 @@ export function ModalItensTipologias({
         <TabelaItensTipologias
           itens={state.itens}
           tipologias={state.tipologias}
-          sugestoesPorLinha={state.sugestoesPorLinha}
           selecionadas={state.selecionadas}
           itensDestravados={state.itensDestravados}
           todosDestravadosSelecionados={state.todosDestravadosSelecionados}
