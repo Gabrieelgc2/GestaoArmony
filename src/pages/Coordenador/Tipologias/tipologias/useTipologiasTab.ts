@@ -23,10 +23,10 @@ interface UseTipologiasTabParams {
 
 export function useTipologiasTab({ onNotify }: UseTipologiasTabParams) {
   const [mostrarInativas, setMostrarInativas] = useState(false);
-  const [selecionadaId, setSelecionadaId] = useState<number | null>(null);
-  const [nomeEditado, setNomeEditado] = useState<{ tipId: number; nome: string } | null>(null);
+  const [selecionadaId, setSelecionadaId] = useState<string | null>(null);
+  const [nomeEditado, setNomeEditado] = useState<{ tipId: string; nome: string } | null>(null);
   const [rascunhoLocal, setRascunhoLocal] = useState<{
-    tipId: number;
+    tipId: string;
     campos: CampoFormulario[];
   } | null>(null);
   const [campoParaAdicionar, setCampoParaAdicionar] = useState('');
@@ -160,7 +160,7 @@ export function useTipologiasTab({ onNotify }: UseTipologiasTabParams) {
     criarTipologiaMutation.mutate(nomeNovaTipologia.trim());
   };
 
-  const selecionarTipologia = (id: number) => {
+  const selecionarTipologia = (id: string) => {
     setSelecionadaId(id);
     setNomeEditado(null);
     setRascunhoLocal(null);
@@ -219,7 +219,7 @@ export function useTipologiasTab({ onNotify }: UseTipologiasTabParams) {
     origemCopia,
     alterarOrigemCopia: setOrigemCopia,
     copiarFormulario: () => {
-      if (origemCopia) copiarDeMutation.mutate(Number(origemCopia));
+      if (origemCopia) copiarDeMutation.mutate(origemCopia);
     },
     camposLivres: camposCatalogo.filter(
       (campo) => campo.ativo && !camposRascunho.some((item) => item.c === campo.codigo),

@@ -96,7 +96,7 @@ export interface DefinicaoCampoFormulario {
 }
 
 export interface FormularioTipologia {
-  id: number;
+  id: string;
   nome: string;
   ativa: boolean;
   versao_publicada: number | null;

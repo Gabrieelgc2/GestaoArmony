@@ -61,11 +61,11 @@ export function carregarTipologiasMedicao(inativas = true): Promise<TipologiaMed
 }
 
 export function salvarTipologiaMedicao(input: {
-  id: number | null;
+  id: string | null;
   nome: string;
   ativa: boolean;
-}): Promise<number> {
-  return rpcValue<number>('salvar_tipologia_medicao', {
+}): Promise<string> {
+  return rpcValue<string>('salvar_tipologia_medicao', {
     p_id: input.id,
     p_nome: input.nome.trim(),
     p_ativa: input.ativa,
@@ -73,7 +73,7 @@ export function salvarTipologiaMedicao(input: {
 }
 
 export function carregarFormularioTipologia(
-  id: number,
+  id: string,
   options?: { origem?: 'RASCUNHO' | 'PUBLICADA'; versao?: number },
 ): Promise<FormularioTipologia> {
   const args: Record<string, unknown> = { p_id: id };
@@ -83,7 +83,7 @@ export function carregarFormularioTipologia(
 }
 
 export function salvarFormularioMedicao(
-  id: number,
+  id: string,
   campos: CampoFormulario[],
 ): Promise<unknown> {
   return rpcValue('salvar_formulario_medicao', {
@@ -96,8 +96,8 @@ export function salvarFormularioMedicao(
   });
 }
 
-export function publicarTipologiaMedicao(id: number): Promise<number> {
-  return rpcValue<number>('publicar_tipologia_medicao', { p_id: id });
+export function publicarTipologiaMedicao(id: string): Promise<string> {
+  return rpcValue<string>('publicar_tipologia_medicao', { p_id: id });
 }
 
 export async function carregarFormularioPadraoMedicao(): Promise<CampoFormulario[]> {
