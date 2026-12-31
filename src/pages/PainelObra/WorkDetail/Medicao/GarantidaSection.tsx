@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { MedicaoDetail, PermissoesMedicao } from "@/types/obra";
 
 interface GarantidaSectionProps {
@@ -14,7 +15,7 @@ interface GarantidaSectionProps {
   onCancelar: () => void;
   onConfirmar: () => void;
   onDesfazer: () => void;
-  onConcluir: () => void;
+  onConcluir: () => Promise<boolean>;
 }
 
 export function GarantidaSection({
@@ -33,10 +34,16 @@ export function GarantidaSection({
   onDesfazer,
   onConcluir,
 }: GarantidaSectionProps) {
+  const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
+
   if (!canAct) return null;
 
   const isGarantida = detail.medicao_status === "GARANTIDA";
   const temVisitaViva = Boolean(detail.medicao_visita_id);
+  const handleConcluir = async () => {
+    const concluida = await onConcluir();
+    if (concluida) setConfirmandoConclusao(false);
+  };
 
   return (
     <>
@@ -67,11 +74,42 @@ export function GarantidaSection({
           <button
             type="button"
             disabled={busy}
-            onClick={onConcluir}
+            onClick={() => setConfirmandoConclusao(true)}
             className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
           >
             Concluir etapa Medição
           </button>
+        )}
+
+        {confirmandoConclusao && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+            <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl">
+              <h3 className="text-base font-bold text-slate-900">
+                Concluir etapa Medição?
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                Confirme a conclusão da etapa Medição desta obra.
+              </p>
+              <div className="mt-4 flex justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setConfirmandoConclusao(false)}
+                  className="h-9 rounded-full border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Voltar
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleConcluir()}
+                  className="h-9 rounded-full bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-45"
+                >
+                  Concluir etapa
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 

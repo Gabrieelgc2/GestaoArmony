@@ -76,7 +76,7 @@ export function MedicaoStage({
         onCancelar={stage.cancelarGarantida}
         onConfirmar={() => void stage.confirmarGarantida()}
         onDesfazer={() => void onDesfazerGarantida()}
-        onConcluir={() => void onConcluir()}
+        onConcluir={onConcluir}
       />
       <StatusSection workId={workId} detail={detail} permissoes={permissoes} />
     </div>
