@@ -36,7 +36,7 @@ export function DeadlineSection({
         </span>
       </div>
       <p className="text-sm text-slate-600">
-        {detail.prazo_dias ? ` · ${detail.prazo_dias} dias após a medição` : ""}
+        {detail.prazo_dias ? ` · ${detail.prazo_dias} dias` : ""}
       </p>
       {canAct && hasDeadline && !editing && (
         <button className="bg-blue-500 hover:bg-blue-700

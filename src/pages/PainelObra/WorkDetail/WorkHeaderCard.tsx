@@ -34,7 +34,7 @@ export function WorkHeaderCard({
         </div>
         <div>
           <dt className="text-xs font-bold uppercase text-slate-500">Prazo acordado</dt>
-          <dd>{header.prazo_dias ? `${header.prazo_dias} dias após a medição` : "Pendente de confirmação"}</dd>
+          <dd>{header.prazo_dias ? `${header.prazo_dias}` : "Pendente de confirmação"}</dd>
         </div>
         <div>
           <dt className="text-xs font-bold uppercase text-slate-500">Contato do cliente</dt>

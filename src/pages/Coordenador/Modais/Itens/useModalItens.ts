@@ -47,6 +47,9 @@ export function useModalItens({ obra, onNotify }: UseModalItensParams) {
 
   const invalidarTudo = async () => {
     await queryClient.invalidateQueries({
+      queryKey: ['medicao', 'itens', obra.obra_hetmo],
+    });
+    await queryClient.invalidateQueries({
       queryKey: ['coordenador', 'itens', obra.obra_hetmo],
     });
     await queryClient.invalidateQueries({ queryKey: ['coordenador', 'obras'] });
