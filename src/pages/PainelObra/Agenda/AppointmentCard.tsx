@@ -4,7 +4,7 @@ import { Calendar, CheckCircle2, MapPin, RotateCcw, Ruler } from "lucide-react";
 import type { AppointmentRow, PermissoesMedicao } from "@/types/obra";
 import type { AbaMedicao } from "@/types/medicao.types";
 import { formatTime } from "@/utils/DataConfig";
-import { getErrorMessage } from "@/utils/obra/obra";
+import { appointmentEstado, getErrorMessage } from "@/utils/obra/obra";
 import { PessoaTag } from "@/components/PessoaTag";
 import { fetchPermissoesMedicao } from "../ObraRpc";
 import { ModalChangeForm } from "./ModalChangeForm";
@@ -119,9 +119,14 @@ export function AppointmentCard({
             </p>
           )}
         </div>
-        <span className="text-xs font-bold px-3 py-1 uppercase rounded-lg bg-blue-50 text-blue-700 border border-blue-200 self-start">
-          {appointment.estado}
-        </span>
+        <span
+  className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${
+    appointmentEstado[appointment.estado] ?? 'bg-slate-100 text-slate-800'
+  }`}
+>
+  {appointment.estado}
+</span>
+
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">

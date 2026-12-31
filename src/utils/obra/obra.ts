@@ -77,3 +77,9 @@ export const medicaoStyles = {
     ATRASADA: 'bg-rose-100 text-rose-800',
     GARANTIDA: 'bg-emerald-100 text-emerald-800',
 }
+
+export const appointmentEstado = {
+    atrasada: 'bg-rose-100 text-rose-800',
+    agendada: 'bg-blue-100 text-blue-800',
+    executada: 'bg-emerald-100 text-emerald-800'
+}
