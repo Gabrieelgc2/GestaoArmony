@@ -1,4 +1,5 @@
 import { supabase } from "@/supabaseClient";
+
 import type {
   AgendaSummary,
   AppointmentRow,
@@ -15,6 +16,8 @@ import type {
   WorkItemRow,
   WorkRow,
   WorkStage,
+  MedicaoDetail,
+  PermissoesMedicao,
 } from "@/types/obra";
 
 async function rpcRows<T>(name: string, args?: Record<string, unknown>): Promise<T[]> {
@@ -228,3 +231,72 @@ export const decideVisitChangeRequest = (
     p_aprovar: approve,
     p_motivo: reason,
   });
+
+export async function fetchMedicaoDetail(
+  workId: number,
+): Promise<MedicaoDetail | null> {
+  const { data, error } = await supabase.rpc("detalhe_medicao", {
+    p_obra: workId,
+  });
+  if (error) throw error;
+  return (Array.isArray(data) ? data[0] : data) ?? null;
+}
+
+export async function fetchPermissoesMedicao(
+  workId: number,
+): Promise<PermissoesMedicao | null> {
+  const { data, error } = await supabase.rpc("permissoes_medicao", {
+    p_obra: workId,
+  });
+  if (error) throw error;
+  return (Array.isArray(data) ? data[0] : data) ?? null;
+}
+
+export async function definirMedicaoGarantida(
+  workId: number,
+  data: string,
+  justificativa: string,
+): Promise<void> {
+  const { error } = await supabase.rpc("definir_medicao_garantida", {
+    p_obra: workId,
+    p_data: data,
+    p_justificativa: justificativa,
+  });
+  if (error) throw error;
+}
+
+export async function desfazerMedicaoGarantida(workId: number): Promise<void> {
+  const { error } = await supabase.rpc("desfazer_medicao_garantida", {
+    p_obra: workId,
+  });
+  if (error) throw error;
+}
+
+export async function agendarVisitaMedicao(params: {
+  workId: number;
+  inicio: string;
+  participantes: string[];
+  observacao?: string | null;
+}): Promise<void> {
+  const { error } = await supabase.rpc("agendar_visita", {
+    p_obra: params.workId,
+    p_tipo: "MEDICAO",
+    p_inicio: params.inicio,
+    p_participantes: params.participantes,
+    p_observacao: params.observacao ?? null,
+  });
+  if (error) throw error;
+}
+
+export async function concluirEtapaMedicao(
+  workId: number,
+  parcial?: string | null,
+): Promise<void> {
+  const { error } = await supabase.rpc("definir_situacao_etapa", {
+    p_obra: workId,
+    p_etapa: "MEDICAO",
+    p_situacao: "CONCLUIDA",
+    p_parcial: parcial ?? null,
+  });
+  if (error) throw error;
+}

@@ -24,7 +24,7 @@ export function formatTime(value: string | Date) {
   const parts = new Intl.DateTimeFormat("pt-BR", {
     day: "numeric",
     month: "long",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
     timeZone: "America/Recife",
   }).formatToParts(date);

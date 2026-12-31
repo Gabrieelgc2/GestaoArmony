@@ -3,6 +3,8 @@ import type { AccessStage } from "@/types/obra";
 import { getErrorMessage } from "@/utils/obra/obra";
 import {
   fetchInstruction,
+  fetchMedicaoDetail,
+  fetchPermissoesMedicao,
   fetchWorkHeader,
   fetchWorkHistory,
   fetchWorkItems,
@@ -15,6 +17,7 @@ import { WorkStagesSection } from "./WorkStagesSection";
 import { WorkStageDetail } from "./WorkStageDetail";
 import { WorkTabs } from "./WorkTabs";
 import { useWorkMain } from "./useWorkMain";
+import { ModalMedicao } from "@/components/medicao/ModalMedicao";
 
 interface WorkMainProps {
   workId: number;
@@ -53,6 +56,18 @@ export function WorkMain({
   const instructionQuery = useQuery({
     queryKey: ["painel-obra", "work", workId, "instruction"],
     queryFn: () => fetchInstruction(workId),
+  });
+
+  const medicaoQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "medicao"],
+    queryFn: () => fetchMedicaoDetail(workId),
+    enabled: selectedStageCode === "MEDICAO",
+  });
+
+  const permissoesMedicaoQuery = useQuery({
+    queryKey: ["painel-obra", "work", workId, "permissoes-medicao"],
+    queryFn: () => fetchPermissoesMedicao(workId),
+    enabled: selectedStageCode === "MEDICAO",
   });
 
   const itemsQuery = useQuery({
@@ -141,8 +156,13 @@ export function WorkMain({
             workId={workId}
             stage={selectedStage}
             instruction={instruction}
+            medicao={medicaoQuery.data ?? null}
+            permissoesMedicao={permissoesMedicaoQuery.data ?? null}
             canActOnInstruction={Boolean(
               instructionAccess?.pode_agir && instruction?.pode_agir,
+            )}
+            canActOnMedicao={Boolean(
+              medicaoQuery.data?.pode_agir,
             )}
             onBack={backToStages}
             onError={onError}
@@ -163,7 +183,20 @@ export function WorkMain({
           onStageChange={setHistoryStage}
         />
       )}
+      <ModalMedicao
+        obraNumero={String(header.numero)}
+        cliente={header.cliente}
+        empresa={header.empresa_nome}
+        obraItensTipologias={{
+          obra_hetmo: header.obra_hetmo,
+          numero: header.numero,
+          versao: header.versao,
+        }}
+        podeMedir={Boolean(permissoesMedicaoQuery.data?.pode_medir)}
+        podeCoordenar={Boolean(permissoesMedicaoQuery.data?.pode_associar_tipologia)}
+      />
     </div>
+
   );
 }
 

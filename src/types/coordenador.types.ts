@@ -122,6 +122,12 @@ export interface ObraCoordenacao {
   unidades_medidas: number;
 }
 
+export interface ObraItensTipologias {
+  obra_hetmo: number;
+  numero: string | number | null;
+  versao: string | number | null;
+}
+
 export interface ObrasCoordenacaoFiltros {
   empresa?: string | null;
   soSemTipologia?: boolean;

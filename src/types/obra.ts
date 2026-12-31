@@ -186,3 +186,32 @@ export interface VisitUser {
   funcao: string;
   empresas: string[];
 }
+
+export type MedicaoVisitaStatus =
+  | "AGUARDANDO_INSTRUCAO"
+  | "PENDENTE"
+  | "AGENDADA"
+  | "ATRASADA"
+  | "EXECUTADA"
+  | "GARANTIDA";
+
+
+export interface MedicaoDetail {
+  medicao_status: MedicaoVisitaStatus;
+  medicao_visita_id: string | null;
+  medicao_inicio: string | null;
+  medicao_participantes: string | null;
+  medicao_pedido_id: string | null;
+  medicao_garantida_data: string | null;
+  medicao_garantida_justificativa: string | null;
+  data_limite_entrega: string | null;
+  medicao_concluida: boolean;
+  pode_agir: boolean;
+}
+
+export interface PermissoesMedicao {
+  pode_ver: boolean;
+  pode_associar_tipologia: boolean;
+  pode_medir: boolean;
+  pode_concluir: boolean;
+}

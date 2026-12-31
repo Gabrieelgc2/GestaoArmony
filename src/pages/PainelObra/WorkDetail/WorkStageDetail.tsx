@@ -1,12 +1,16 @@
-import type { InstructionDetail, WorkStage } from "@/types/obra";
+import type { InstructionDetail, MedicaoDetail, PermissoesMedicao, WorkStage } from "@/types/obra";
 import { labels, styles } from "@/utils/obra/obra";
 import { InstructionPanel } from "./Instruction/main";
+import { MedicaoPanel } from "./Medicao/main";
 
 interface WorkStageDetailProps {
   workId: number;
   stage: WorkStage;
   instruction: InstructionDetail | null;
+  medicao: MedicaoDetail | null;
   canActOnInstruction: boolean;
+  canActOnMedicao: boolean;
+  permissoesMedicao: PermissoesMedicao | null;
   onBack: () => void;
   onError: (message: string) => void;
 }
@@ -15,7 +19,10 @@ export function WorkStageDetail({
   workId,
   stage,
   instruction,
+  medicao,
   canActOnInstruction,
+  canActOnMedicao,
+  permissoesMedicao,
   onBack,
   onError,
 }: WorkStageDetailProps) {
@@ -54,6 +61,14 @@ export function WorkStageDetail({
           workId={workId}
           detail={instruction}
           canAct={canActOnInstruction}
+          onError={onError}
+        />
+      ) : stage.etapa_codigo === "MEDICAO" && medicao ? (
+        <MedicaoPanel
+          workId={workId}
+          detail={medicao}
+          permissoes={permissoesMedicao}
+          canAct={canActOnMedicao}
           onError={onError}
         />
       ) : (

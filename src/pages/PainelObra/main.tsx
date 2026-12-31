@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { LogOut, ShieldAlert } from "lucide-react";
 import { UserAuth } from "@/contexts/AuthContext";
+import { MedicaoProvider } from "@/components/medicao/MedicaoProvider";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { fetchMyAccess } from "./ObraRpc";
 import { PainelNavTab, type PortalPage } from "./PainelNavTab";
@@ -30,6 +31,17 @@ export function PainelObra() {
   const showError = useCallback((message: string) => {
     setError(message);
   }, []);
+
+  const funcao = access?.funcao.trim().toUpperCase() ?? "";
+  const podePlanejarMedicao = Boolean(
+    access?.master ||
+      access?.mostra_administracao ||
+      funcao === "PLANEJADOR" ||
+      funcao === "ADMIN" ||
+      funcao === "ADM" ||
+      funcao === "ADMINISTRADOR" ||
+      access?.etapas_completo.includes("MEDICAO"),
+  );
 
   const openWork = useCallback((id: number) => {
     setWorkId(id);
@@ -150,12 +162,14 @@ export function PainelObra() {
         )}
 
         {workId !== null ? (
-          <WorkMain
-            workId={workId}
-            accessStages={access.etapas}
-            onBack={() => setWorkId(null)}
-            onError={showError}
-          />
+          <MedicaoProvider>
+            <WorkMain
+              workId={workId}
+              accessStages={access.etapas}
+              onBack={() => setWorkId(null)}
+              onError={showError}
+            />
+          </MedicaoProvider>
         ) : page === "obras" ? (
           <WorkTable stages={access.etapas} onOpenWork={openWork} />
         ) : page === "agenda" ? (

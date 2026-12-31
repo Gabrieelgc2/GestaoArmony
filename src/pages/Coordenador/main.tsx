@@ -2,17 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { VipHeader } from '@/components/VipHeader';
 import { useAuth } from '@/hooks/useAuth';
+import { MedicaoProvider, useMedicao } from '@/components/medicao/MedicaoProvider';
+import { ModalMedicao } from '@/components/medicao/ModalMedicao';
 import type { ObraCoordenacao } from '@/types/coordenador.types';
+import type { AbaMedicao } from '@/types/medicao.types';
 import type { CoordenadorTab } from '@/types/navTab';
 import { CoordenadorNavTab } from './CoordenadorNavTab';
 import { ObrasTable } from './ObrasTable';
-import { ModalItensTipologias } from './Modais/Itens/ModalItensTipologias';
 import { TipologiasTab } from './Tipologias/TipologiasTab';
 import { CamposTab } from './Campos/CamposTab';
 
-export function CoordenadorPage() {
+function CoordenadorPageContent() {
   const navigate = useNavigate();
   const { signOut, isLoggingOut } = useAuth();
+  const { abrirMedicao } = useMedicao();
+
   const [activeTab, setActiveTab] = useState<CoordenadorTab>('Obras');
   const [obraSelecionada, setObraSelecionada] = useState<ObraCoordenacao | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -26,6 +30,14 @@ export function CoordenadorPage() {
     const timer = window.setTimeout(() => setToastMsg(null), 3200);
     return () => window.clearTimeout(timer);
   }, [toastMsg]);
+
+  const handleAbrirObra = useCallback(
+    (obra: ObraCoordenacao, abaInicial: AbaMedicao = 'itens') => {
+      setObraSelecionada(obra);
+      abrirMedicao(obra.obra_hetmo, abaInicial);
+    },
+    [abrirMedicao],
+  );
 
   return (
     <div className="relative min-h-screen px-6 py-8 md:px-12 md:py-10">
@@ -50,7 +62,9 @@ export function CoordenadorPage() {
 
         <main>
           {activeTab === 'Obras' && (
-            <ObrasTable onEditarObra={setObraSelecionada} />
+            <ObrasTable
+              onEditarObra={(obra) => handleAbrirObra(obra, 'itens')}
+            />
           )}
 
           {activeTab === 'Tipologias' && (
@@ -62,14 +76,15 @@ export function CoordenadorPage() {
           )}
         </main>
 
-        {obraSelecionada && (
-          <ModalItensTipologias
-            key={obraSelecionada.obra_hetmo}
-            obra={obraSelecionada}
-            onClose={() => setObraSelecionada(null)}
-            onNotify={notify}
-          />
-        )}
+        <ModalMedicao
+          obraNumero={obraSelecionada?.numero}
+          cliente={obraSelecionada?.cliente}
+          empresa={obraSelecionada?.empresa_nome}
+          obraItensTipologias={obraSelecionada}
+          podeCoordenar
+          podeMedir
+          onNotify={notify}
+        />
 
         {toastMsg && (
           <div
@@ -82,5 +97,13 @@ export function CoordenadorPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export function CoordenadorPage() {
+  return (
+    <MedicaoProvider>
+      <CoordenadorPageContent />
+    </MedicaoProvider>
   );
 }

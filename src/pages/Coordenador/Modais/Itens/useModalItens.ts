@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ObraCoordenacao } from '@/types/coordenador.types';
+import type { ObraItensTipologias } from '@/types/coordenador.types';
 import { getErrorMessage } from '@/utils/obra/obra';
 import {
   aplicarSugestoesMedicao,
@@ -10,7 +10,7 @@ import {
 } from '../../CoordenadorRpc';
 
 interface UseModalItensParams {
-  obra: ObraCoordenacao;
+  obra: ObraItensTipologias;
   onNotify?: (message: string) => void;
 }
 
