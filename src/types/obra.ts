@@ -211,6 +211,7 @@ export interface MedicaoDetail {
 
 export interface PermissoesMedicao {
   pode_ver: boolean;
+  pode_planejar: boolean;
   pode_associar_tipologia: boolean;
   pode_medir: boolean;
   pode_concluir: boolean;

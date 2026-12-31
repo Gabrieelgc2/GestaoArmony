@@ -192,6 +192,7 @@ export function WorkMain({
           numero: header.numero,
           versao: header.versao,
         }}
+        podeVer={Boolean(permissoesMedicaoQuery.data?.pode_ver)}
         podeMedir={Boolean(permissoesMedicaoQuery.data?.pode_medir)}
         podeCoordenar={Boolean(permissoesMedicaoQuery.data?.pode_associar_tipologia)}
       />

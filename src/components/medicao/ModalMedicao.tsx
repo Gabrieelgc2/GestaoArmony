@@ -12,6 +12,7 @@ interface ModalMedicaoProps {
   cliente?: string | null;
   empresa?: string | null;
   obraItensTipologias?: ObraItensTipologias | null;
+  podeVer: boolean;
   podeMedir: boolean;
   podeCoordenar: boolean;
   onNotify?: (message: string) => void;
@@ -21,6 +22,7 @@ export function ModalMedicao({
   obraNumero,
   cliente,
   empresa,
+  podeVer,
   podeMedir,
   podeCoordenar,
   obraItensTipologias,
@@ -45,12 +47,16 @@ export function ModalMedicao({
   const abas: { id: AbaMedicao; label: string }[] = [
     ...(podeMedir ? [{ id: 'medir' as const, label: 'Itens a medir' }] : []),
     ...(podeCoordenar ? [{ id: 'itens' as const, label: 'Itens e tipologias' }] : []),
-    { id: 'medido', label: 'Relatório da medição' },
+    ...(podeVer ? [{ id: 'medido' as const, label: 'Relatório da medição' }] : []),
   ];
 
   // Garante que a aba ativa é permitida para o perfil atual
   useEffect(() => {
-    if (obra !== null && !abas.some((a) => a.id === aba)) {
+    if (
+      obra !== null &&
+      abas.length > 0 &&
+      !abas.some((a) => a.id === aba)
+    ) {
       setAba(abas[0].id);
     }
   }, [obra, aba, abas, setAba]);
@@ -161,7 +167,7 @@ export function ModalMedicao({
               onNotify={onNotify}
             />
           )}
-          {aba === 'medido' && <RelatorioMedicao />}
+          {aba === 'medido' && podeVer && <RelatorioMedicao />}
         </div>
 
         

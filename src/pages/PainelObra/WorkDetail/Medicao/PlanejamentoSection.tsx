@@ -15,6 +15,7 @@ interface PlanejamentoSectionProps {
   detail: MedicaoDetail;
   busy: boolean;
   stage: ReturnType<typeof useMedicaoStage>;
+  podePlanejar: boolean;
   onAgendar: (
     inicio: string,
     participantes: string[],
@@ -33,6 +34,7 @@ export function PlanejamentoSection({
   detail,
   busy,
   stage,
+  podePlanejar,
   onAgendar,
   onRemarcar,
   onCancelar,
@@ -118,57 +120,61 @@ export function PlanejamentoSection({
           </div>
       )}
 
-      <label className="grid gap-1 text-xs font-semibold text-slate-600">
-        Data e horário
-        <input
-          type="datetime-local"
-          value={stage.inicio}
-          onChange={(event) => stage.setInicio(event.target.value)}
-          className="h-9 w-fit rounded-lg border border-slate-200 px-2 text-sm"
-        />
-      </label>
-
-      <label className="grid max-w-md gap-1 text-xs font-semibold text-slate-600">
-        Buscar participante
-        <input
-          value={stage.search}
-          onChange={(event) => stage.setSearch(event.target.value)}
-          className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
-          placeholder="Nome ou e-mail"
-        />
-      </label>
-
-      <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
-        {users.map((person) => (
-          <label
-            key={person.usuario_id}
-            className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1 text-sm"
-          >
+      {podePlanejar && (
+        <>
+          <label className="grid gap-1 text-xs font-semibold text-slate-600">
+            Data e horário
             <input
-              type="checkbox"
-              checked={stage.selectedUsers.includes(person.usuario_id)}
-              onChange={(event) =>
-                stage.toggleUser(person.usuario_id, event.target.checked)
-              }
+              type="datetime-local"
+              value={stage.inicio}
+              onChange={(event) => stage.setInicio(event.target.value)}
+              className="h-9 w-fit rounded-lg border border-slate-200 px-2 text-sm"
             />
-            {person.nome}
           </label>
-        ))}
-        {!users.length && (
-          <span className="text-xs text-slate-500">
-            Nenhum participante encontrado.
-          </span>
-        )}
-      </div>
 
-      <label className="grid max-w-md gap-1 text-xs font-semibold text-slate-600">
-        Motivo/observação
-        <input
-          value={stage.motivo}
-          onChange={(event) => stage.setMotivo(event.target.value)}
-          className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
-        />
-      </label>
+          <label className="grid max-w-md gap-1 text-xs font-semibold text-slate-600">
+            Buscar participante
+            <input
+              value={stage.search}
+              onChange={(event) => stage.setSearch(event.target.value)}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
+              placeholder="Nome ou e-mail"
+            />
+          </label>
+
+          <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
+            {users.map((person) => (
+              <label
+                key={person.usuario_id}
+                className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1 text-sm"
+              >
+                <input
+                  type="checkbox"
+                  checked={stage.selectedUsers.includes(person.usuario_id)}
+                  onChange={(event) =>
+                    stage.toggleUser(person.usuario_id, event.target.checked)
+                  }
+                />
+                {person.nome}
+              </label>
+            ))}
+            {!users.length && (
+              <span className="text-xs text-slate-500">
+                Nenhum participante encontrado.
+              </span>
+            )}
+          </div>
+
+          <label className="grid max-w-md gap-1 text-xs font-semibold text-slate-600">
+            Motivo/observação
+            <input
+              value={stage.motivo}
+              onChange={(event) => stage.setMotivo(event.target.value)}
+              className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
+            />
+          </label>
+        </>
+      )}
 
       {errorMessage && (
         <p role="alert" className="text-xs text-rose-600">
@@ -176,17 +182,18 @@ export function PlanejamentoSection({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy || checkingConflicts || !stage.inicio}
-          onClick={() => void confirmar()}
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-0.5 px-2 border border-blue-700 text-sm rounded disabled:opacity-50"
-        >
-          {temVisitaViva ? "Remarcar visita" : "Agendar visita"}
-        </button>
-        {temVisitaViva && (
-          <>
+      {podePlanejar && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busy || checkingConflicts || !stage.inicio}
+            onClick={() => void confirmar()}
+            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-0.5 px-2 border border-blue-700 text-sm rounded disabled:opacity-50"
+          >
+            {temVisitaViva ? "Remarcar visita" : "Agendar visita"}
+          </button>
+          {temVisitaViva && (
+            <>
             <button
               type="button"
               disabled={busy}
@@ -203,9 +210,10 @@ export function PlanejamentoSection({
             >
               Cancelar visita
             </button>
-          </>
-        )}
-      </div>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

@@ -81,6 +81,7 @@ function CoordenadorPageContent() {
           cliente={obraSelecionada?.cliente}
           empresa={obraSelecionada?.empresa_nome}
           obraItensTipologias={obraSelecionada}
+          podeVer
           podeCoordenar
           podeMedir
           onNotify={notify}

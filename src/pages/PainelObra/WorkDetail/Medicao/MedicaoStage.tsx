@@ -57,6 +57,7 @@ export function MedicaoStage({
         detail={detail}
         busy={busy}
         stage={stage}
+        podePlanejar={Boolean(permissoes?.pode_planejar)}
         onAgendar={onAgendar}
         onRemarcar={onRemarcar}
         onCancelar={onCancelar}
