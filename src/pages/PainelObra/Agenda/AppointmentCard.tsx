@@ -1,18 +1,29 @@
-import { Calendar, CheckCircle2, MapPin, RotateCcw } from "lucide-react";
-import type { AppointmentRow } from "@/types/obra";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Calendar, CheckCircle2, MapPin, RotateCcw, Ruler } from "lucide-react";
+import type { AppointmentRow, PermissoesMedicao } from "@/types/obra";
+import type { AbaMedicao } from "@/types/medicao.types";
 import { formatTime } from "@/utils/DataConfig";
+import { getErrorMessage } from "@/utils/obra/obra";
 import { PessoaTag } from "@/components/PessoaTag";
+import { fetchPermissoesMedicao } from "../ObraRpc";
 import { ModalChangeForm } from "./ModalChangeForm";
 import { useAppointmentCard } from "./useAppointmentCard";
 
 interface AppointmentCardProps {
   appointment: AppointmentRow;
   onError: (message: string) => void;
+  onOpenMedicao: (
+    appointment: AppointmentRow,
+    permissions: PermissoesMedicao,
+    abaInicial: AbaMedicao,
+  ) => void;
 }
 
 export function AppointmentCard({
   appointment,
   onError,
+  onOpenMedicao,
 }: AppointmentCardProps) {
   const {
     showRequestForm,
@@ -23,6 +34,43 @@ export function AppointmentCard({
     cancelRequest,
     submitChangeRequest,
   } = useAppointmentCard(appointment, onError);
+  const {
+    data: permissoes,
+    error: permissoesError,
+  } = useQuery({
+    queryKey: [
+      "painel-obra",
+      "work",
+      appointment.obra_hetmo,
+      "permissoes-medicao",
+    ],
+    queryFn: () => fetchPermissoesMedicao(appointment.obra_hetmo),
+    enabled: appointment.tipo === "MEDICAO",
+  });
+
+  useEffect(() => {
+    if (permissoesError) {
+      onError(getErrorMessage(permissoesError));
+    }
+  }, [onError, permissoesError]);
+
+  const podeAbrirMedicao =
+    appointment.tipo === "MEDICAO" &&
+    Boolean(
+      permissoes?.pode_medir ||
+        permissoes?.pode_associar_tipologia ||
+        permissoes?.pode_ver,
+    );
+  const abaInicial: AbaMedicao = permissoes?.pode_medir
+    ? "medir"
+    : permissoes?.pode_associar_tipologia
+      ? "itens"
+      : "medido";
+  const botaoLabel = permissoes?.pode_medir
+    ? "Abrir medição"
+    : permissoes?.pode_associar_tipologia
+      ? "Itens e tipologias"
+      : "Ver relatório";
 
   return (
     <article
@@ -77,6 +125,17 @@ export function AppointmentCard({
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
+        {podeAbrirMedicao && permissoes && (
+          <button
+            type="button"
+            onClick={() =>
+              onOpenMedicao(appointment, permissoes, abaInicial)
+            }
+            className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl transition cursor-pointer shadow-sm"
+          >
+            <Ruler size={15} /> {botaoLabel}
+          </button>
+        )}
         {appointment.estado !== "executada" && (
           <button
             type="button"

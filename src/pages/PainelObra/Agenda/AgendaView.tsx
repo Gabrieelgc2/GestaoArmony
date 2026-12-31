@@ -1,12 +1,16 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { MedicaoProvider, useMedicao } from "@/components/medicao/MedicaoProvider";
+import { ModalMedicao } from "@/components/medicao/ModalMedicao";
+import type { AppointmentRow, PermissoesMedicao } from "@/types/obra";
+import type { AbaMedicao } from "@/types/medicao.types";
 import { dateKey } from "@/utils/DataConfig";
 import { getErrorMessage } from "@/utils/obra/obra";
 import { fetchAgenda, fetchAgendaSummary, fetchCalendar } from "../ObraRpc";
 import { AppointmentCard } from "./AppointmentCard";
 import { useAgendaView } from "./useAgendaView";
 
-export function AgendaView() {
+function AgendaViewContent() {
   const {
     month,
     selectedDay,
@@ -23,6 +27,11 @@ export function AgendaView() {
     buildCalendarMap,
     getSelectedDayBounds,
   } = useAgendaView();
+  const { abrirMedicao } = useMedicao();
+  const [selectedAppointment, setSelectedAppointment] =
+    useState<AppointmentRow | null>(null);
+  const [selectedPermissions, setSelectedPermissions] =
+    useState<PermissoesMedicao | null>(null);
 
   const { data: days = [] } = useQuery({
     queryKey: ["painel-obra", "calendar", monthValue],
@@ -49,6 +58,18 @@ export function AgendaView() {
 
   const errorMessage = error || (queryError ? getErrorMessage(queryError) : "");
   const calendarMap = useMemo(() => buildCalendarMap(days), [buildCalendarMap, days]);
+  const openMedicao = useCallback(
+    (
+      appointment: AppointmentRow,
+      permissions: PermissoesMedicao,
+      abaInicial: AbaMedicao,
+    ) => {
+      setSelectedAppointment(appointment);
+      setSelectedPermissions(permissions);
+      abrirMedicao(appointment.obra_hetmo, abaInicial);
+    },
+    [abrirMedicao],
+  );
 
   return (
     <div className="space-y-4">
@@ -202,11 +223,40 @@ export function AgendaView() {
               key={appointment.visita_id}
               appointment={appointment}
               onError={setError}
+              onOpenMedicao={openMedicao}
             />
           ))}
         </section>
       </div>
+      <ModalMedicao
+        obraNumero={selectedAppointment ? String(selectedAppointment.numero) : null}
+        cliente={selectedAppointment?.cliente ?? null}
+        empresa={selectedAppointment?.empresa_nome ?? null}
+        obraItensTipologias={
+          selectedAppointment
+            ? {
+                obra_hetmo: selectedAppointment.obra_hetmo,
+                numero: selectedAppointment.numero,
+                versao: selectedAppointment.versao,
+              }
+            : null
+        }
+        podeVer={Boolean(selectedPermissions?.pode_ver)}
+        podeMedir={Boolean(selectedPermissions?.pode_medir)}
+        podeCoordenar={Boolean(
+          selectedPermissions?.pode_associar_tipologia,
+        )}
+        onNotify={setError}
+      />
     </div>
+  );
+}
+
+export function AgendaView() {
+  return (
+    <MedicaoProvider>
+      <AgendaViewContent />
+    </MedicaoProvider>
   );
 }
 
